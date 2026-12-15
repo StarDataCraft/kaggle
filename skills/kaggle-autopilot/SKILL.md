@@ -24,7 +24,11 @@ STATE.md holds the facts. When they disagree: owner's latest words > this file >
   public notebook we build on (submission message + notebook text).
 - Never delete/overwrite notebooks or datasets a run did not create (the owner runs experiments by hand).
 - 30-minute rule: per run, <= ~30 min of agent work per competition; nothing validated and nothing worth
-  waiting for -> move on. 3 empty slots in a row (or deadline < 48 h) -> plateaued, shift compute.
+  waiting for -> move on. 3 empty slots in a row -> plateaued: fewer slots, spare compute to the next project.
+- Every competition is 维系 (maintained) or 已放弃 (abandoned). Maintained ones keep improving until the
+  competition ends and the final score is out. Abandon only for a concrete, recorded reason.
+- Night summary: the 03:46 run (last before 07:00; else the 07:46 run) ends with an overnight summary per
+  competition: status 维系/已放弃, best score vs medal line, what changed, what runs next; pushed to the owner.
 - No slacking: work lost to a usage lock-out is recorded under "Missed runs" and made up afterwards.
 - Compute must run continuously, nights included (long checkpointed kernels; section 3).
 
