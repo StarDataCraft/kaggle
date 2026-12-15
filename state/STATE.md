@@ -8,7 +8,7 @@
 
 # Nightly Kaggle agent — shared state
 
-Lock: 2026-12-16 03:46 JST done (WORK, ended 04:05)
+Lock: 2026-12-16 07:46 JST done (WORK, ended 08:22)
 
 Account: necogy. This file is the memory between nightly runs. Read it all first; update it at the end of every run.
 Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST next day).
@@ -28,7 +28,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - New competition entry needs the owner to click "accept rules" on the website: ask them, don't wait idle.
 
 ## Priority queue (update every run)
-0. Next run (07:46, last before 09:00 reset; full strength + catch-up of missed 00:46): harvest NTL 59916050 (PENDING since 12-15 11:21 UTC, rerun burning GPU), SB 59920204, Santa 59xxxx merge (124456 expected). Then: (a) VQCC: fork goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390 (and kozykappa 33.63898 kink refine), verify with official verifiers on several seeds (kink = edge-of-tolerance, private-salt risk), submit only if robust (5% line 33.639). (b) NTL: build grouped-CV OOF of the 0.743 pipeline on GPU (19.5 GPU h left, reset 12-19 09:00 JST, use it). (c) Santa: when owner's santa-anneal-s0..s3 finish, merge their outputs with ~/tools santa_merge.py (in GitHub tools/) + public frontier.
+0. Next run (10:46): harvest necogy/vqcc-kink-salt-audit v3 (audit.json: 3 salts dqi cand + invsqrt cand vs base + chemistry; ~80 min) -> if all PASS submit goodpjw2008 zip (download output of goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390, sha eea0b104/ecf0e293 checked) with credits + "own: 3-salt audit". NTL: when necogy/ntl-744-repro v1 COMPLETE, submit -k necogy/ntl-744-repro -v 1 -f submission.parquet (credit aikhmelnytskyy + lightningv08 chain). Santa: owner's santa-anneal-s0..s3 end by ~11:00 JST -> merge their outputs + 124450 public merge (tools/santa_merge.py), submit if < 124450 (own idea). Then GPU: ~17 h left until 12-19 09:00 JST reset -> NTL grouped-CV OOF of the pipeline (prize track).
 1. NTL — wait for 0.743 score (59916050), then improve (public max still 0.743 on 12-15 22:10).
 2. SANTA-2026 (new, needs owner Join) — CPU-only, top-10% line 124459 = public best; plan below.
 3. VQCC — 33.63890 confirmed, rank 321/4898 inside top 10%; maintenance only (no public notebook above 33.63890 on 12-15 22:10).
@@ -41,6 +41,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Deadline: 2027-01-20 UTC. Prize: $150k (1st 50k ... 6th 5k; single-task prizes 3x$10k; longest-leader 10k).
 - Type: FILE submission (zip: invsqrt.kmb/kmx, dqi.kmb/kmx, dfthcsos/angle_k_*.kmb + submission.npz). 5/day. Scoring ~45 min. Higher = better.
 - Metric: geometric mean over 3 tasks of cost_ref/cost. Verifiers in competition files `verifiers/`; tests are re-seeded from submission hash + secret salt (private-salt risk: circuits that fail some shots).
+- LB 2026-12-16 07:50: n 4936, top 36.40105, r10 34.776, 1% 33.890, 5% 33.63911, 10% 33.6389 (= us, edge), 20% 33.6329; we rank 358-503 (7.3%). 33.63898 would be rank ~255. goodpjw2008 33.6390 archive = chemistry refit (deterministic, error 0.01999999996) + varianceofx invsqrt eea0b104 + DQI e24f98be with CX swap (ecf0e293, same circuit, different hash-seeded draw: no private gain). Its default-salt score 33.639053, public 33.63898.
 - Our best: 33.63890 public (2026-12-15, submission 59916210 COMPLETE, repro of Kaliden V4 quadratic flag). Rank 321/4898 (tied block) = inside top 10% (line 33.63554). Earlier 33.63202.
 - Owner 2026-12-15 22:02: if we cannot really optimise beyond the public frontier, switch to another competition. => VQCC: only re-track the public frontier cheaply (fork + verify + submit when it beats us); no original research.
 - LB 2026-12-16 03:50: n 4923, top 36.40105, r10 34.763, 1% 33.867, 5% 33.639, 10% 33.63855, 20% 33.6328; we rank 427 (8.7%). New public: 33.63898 kink refine (kozykappa, mizeroluckygall), goodpjw2008 33.6390 past-the-one-norm-kink.
@@ -54,7 +55,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ### name-that-llm (NTL)
 - Deadline: 2027-01-13 UTC. Prize: top 10 x $5k. Featured (medals).
 - Type: CODE competition — notebook writes submission.parquet; internet OFF; <=9h CPU/GPU; ~4000 hidden test passages. 5/day. Metric: balanced accuracy, 18 classes; test prompts unseen in train (group by prompt_id for CV).
-- Our best: 0.453 public (2026-12-13). Rank ~6854/9619.
+- Our best: 0.743 public (59916050, 0.743 fork, 2026-12-15). LB 2026-12-16 07:50: n 9772, top 0.842, r10 0.813, 1% 0.752, 5% 0.741, 10% 0.737, 20% 0.730; we rank 152-443 (1.6%, silver zone).
+- Public 0.744: aikhmelnytskyy/0-744-qwen27b-kimi-paired-atlas-tiebreak-lora24-cl (= 0.743 + Llama-3.2-3B cl6 reader 5 folds + rehearsal mode). Forked as necogy/ntl-744-repro v1 (pushed 08:00, commit running).
 - Public leads 2026-12-15 20:20: lightningv08/0-743-qwen3-8-27b-kimi-paired-atlas (0.743, forked as necogy/ntl-743-repro), kozykappa/ntl-lb-0-741-dual-family-prompt-matching, areebbb/0-741-every-model-leaves-a-fingerprint. Rerun-only notebooks: commit run takes ~1 min (sample rows), real inference happens in the scoring rerun.
 - LB 2026-12-16 03:50: n 9732, top 0.842, r10 0.813, 1% 0.751, 5% 0.739, 10% 0.737, 20% 0.730. Public still max 0.743 (many forks; banany338 0.738 explained readers glm+kimi; semhtemiz r18x 0.737 variants).
 - LB snapshot 2026-12-15 22:10: n=9672; top 0.842; rank10 0.813; top1% 0.751; top5% 0.738; top10% 0.737; top20% 0.729. Our 0.453 rank 6898.
@@ -66,7 +68,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ### neurips-2026-smart-buildings (SB)
 - Deadline: 2027-01-15 UTC. Prize: leaderboard top 8 ($25k total) + paper track (OpenReview, final papers due 2027-01-15). COMMUNITY competition: no medals/points.
 - Type: CODE competition — notebook with a Policy class (get_action) run in the simulator on 30 hidden scenarios; internet OFF; <=9h. Lower = better. 5/day.
-- Our best: 0.01048 public (Penguin Apache-2.0 controller). Earlier 0.41066.
+- Our best: 0.00927 public (59920204, V9 fork). LB 12-16 07:50: n 1109, top 0.00814, r8 ~0.00855, 10% 0.00898, 20% 0.00924; we rank 242 (21.8%). Prize line (top 8) 0.00855 far; no medals.
 - LB snapshot 2026-12-15 22:10: n=1093; top 0.00814; rank8 0.00855; top10% 0.00900; top20% 0.00924. Our 0.01048 rank 801.
 - Public leads 12-15: vitorhugobarbedo/round-2-v9 (V8 LB 0.00928; V9 = H25c policy, -0.32% local) forked as necogy/sb-round2-v9-repro v1 (CPU, COMPLETE, submitted 59920204 on 12-15 22:44); phongnguyend submit-08-full3 cites NextGen Crown v4 0.00971.
 - Starter kit: github.com/smart-buildings-2026/starter-kit (simulator + 30 training scenarios + local scorer) — reachable via GitHub.
@@ -79,7 +81,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - LB 2026-12-15: top 119800; rank10 122577; top1% 123770; top5% 124441; top10% 124459; top20% 124465; median 125289. Huge plateau at the public frontier.
 - Best public: goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-459 (124,459 = top-10% line; sources dataset goodpjw2008/santa-2026-dag-lns-programs incl. triwalk.cpp annealer + our_programs.csv, plus kernels leoprovorov cut-regrow, alexchilton register allocator, boruikang live-intel 124-459, avazaku live-range compactor, hanifnoerrofiq verified portfolio). Their log: triwalk annealing on converged frontier ~2 instructions saved per CPU-hour; deep rebuild on GPU did most gains since 12-05.
 - 2026-12-16 03:55: submitted per-puzzle merge of 7 public outputs = 124456 replay-verified (all public files are the same frontier; 999/1000 programs from boruikang). LB 03:50: n 6100, top 119800, r10 122401, 1% 123803, 5% 124437, 10% 124456, 20% 124463; we were rank 682 (124457) = just outside 10%.
-- Our best: 124457 public (submission 59922195, 2026-12-15 22:59 JST, made by the owner in another chat: merge of public programs, local referee replay). Top-10% line was 124459.
+- 2026-12-16 07:58: public frontier moved to 124450 (boruikang live-intel, goodpjw2008, ozertuu, sefacicek46, jinusun, dennis6886, leoprovorov x2 all identical 124450). Merged + replay-verified = 124450, submitted 59938665 = 124450 COMPLETE. LB 07:50: n 6115, top 119800, r10 122401, 1% 123770, 5% 124432, 10% 124450 (tied line), 20% 124462. Need own annealing below 124450 to be safely inside 10%.
+- Our best: 124450 public (59938665, 12-16). Earlier 124456, 124457 (submission 59922195, 2026-12-15 22:59 JST, made by the owner in another chat: merge of public programs, local referee replay). Top-10% line was 124459.
 - Build notes (23:35 LIGHT run): source dataset goodpjw2008/santa-2026-dag-lns-programs has triwalk.cpp (CLI --time --seed --T --cap --rb --deep --cycles; stdin = encoded programs), tri_driver.py, driver.py, our_programs.csv (1000 rows, id,program JSON list), anneal_by_size.csv (17.9k triwalk runs -> only 8 shorter: low yield on converged frontier). BUT the dataset's pfmt.py is only the shard tool: load_puzzles/replay/encode/parse_results/ROOT are missing, so tri_driver.py will not run as is. Needed: write our own pfmt (puzzles.csv loader, exact referee replay, encode format read from triwalk.cpp main/input parser) then a CPU kernel (4 cores, ~11 h, writes best.csv + progress json every 30 min). Own idea for the submission: our multi-seed annealing + per-puzzle merge with the owner's 124457 file (ask owner where it is / rebuild by merging public programs).
 - Plan after Join: (1) fork the 124,459 notebook privately, replay-verify, submit (= line). (2) CPU notebooks (4 cores x 12 h, several in parallel) running triwalk on all puzzles with different seeds, merge shortest valid per puzzle, submit when total < public best. (3) Consider a GPU deep-rebuild run within the budget. Credit goodpjw2008 + sources.
 
@@ -106,14 +109,16 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Schedule (JST): DEEP 12:47 (<=90 min); WORK every 3 h at 00:46, 03:46, 07:46, 10:46, 15:46, 18:46, 21:46 (<=45 min each, nights included: owner wants the night worked hard, with long multi-hour kernels launched 18:46-03:46). After a missed run (usage lock-out): one careful run, then full strength + catch up all missed work.
 - Owner pause until: none
 - Missed runs (to catch up; empty = none):
-  - 2026-12-16 00:46 WORK (no entry; should have: harvest NTL/SB, quota, Santa CPU kernel build, launch night kernels) -- 03:46 caught up harvest + Santa submit; launches still owed (CPU was full)
+  - (none; 00:46 miss caught up by 07:46)
 - Run starts (last 10, newest first):
+  - 2026-12-16 07:46 WORK (full strength, last before 09:00 reset)
   - 2026-12-16 03:46 WORK (careful run after missed 00:46)
   - 2026-12-15 23:33 LIGHT (duplicate firing of 21:46 slot)
   - 2026-12-15 23:30 LIGHT (late 21:46 slot)
   - 2026-12-15 22:03 night deep
 
 ## Quota (live from https://www.kaggle.com/api/v1/kernels/quota — refresh every run, see PLAYBOOK §1)
+- 2026-12-16 07:50 JST: GPU used 11.09 h of 30 h (18.9 left), TPU 0 of 20 h, reset 2026-12-19 00:00 UTC. CPU: 4 owner santa-anneal running + 1 more (push refused: 5 CPU sessions) -> audit ran on a GPU machine.
 - 2026-12-16 03:50 JST: GPU used 10.51 h of 30 h (NTL rerun likely), TPU 0 of 20 h, reset 2026-12-19 00:00 UTC. CPU: 5 sessions busy (owner's santa-anneal-s0..s3 + wsdm27-dev-eval, all RUNNING) -> no free CPU slot.
 - 2026-12-15 23:34 JST: GPU used 6.61 h of 30 h, TPU 0 of 20 h (unchanged).
 - 2026-12-15 23:35 JST: GPU used 6.61 h of 30 h, TPU 0 of 20 h, reset 2026-12-19 00:00 UTC.
@@ -126,14 +131,20 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Seen notebooks (checked once; PLAYBOOK §2)
 | comp | ref @ version | claimed | verdict (accepted / rejected: reason) | date |
 |---|---|---|---|---|
+| santa | boruikang live-intel 124-450, goodpjw2008 deep-rebuild 124-450 (2 files), ozertuu open-frontier 124-450, sefacicek46 hyperwalk 124-450, jinusun atlas 124-450, dennis6886 portfolio, leoprovorov cut-regrow + single-agent-anytime-patch | 124450 | all replay-valid, identical 124450 frontier; merged = 124450 | 12-16 07:55 |
+| vqcc | goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390 | 33.6390 (public 33.63898) | gate1 log ok (default salt 33.639053); salt audit pending | 12-16 |
+| ntl | aikhmelnytskyy/0-744-...-lora24-cl | 0.744 | adds cl6 member; forked, commit pending | 12-16 |
 | santa | ozertuu/santa-2026-open-frontier-lb-124-456, sefacicek46 hyperwalk + beam-dict 124-456, goodpjw2008 deep-rebuild 124-456, jinusun register-wall-atlas 124-456, dennis6886 public-program-portfolio, boruikang live-intel 124-457 | 124456 | outputs replay-verified, all valid, identical frontier; merged = 124456 | 12-16 |
 
 ## ROI ledger (PLAYBOOK §1)
 | date | comp | idea | agent min | GPU/TPU h | score delta (validated) | verdict |
 |---|---|---|---|---|---|---|
+| 12-16 | SANTA | public merge refresh 124456->124450 | 5 | 0 | -6 instr (LB) | baseline only |
 
 ## Lessons
 - (one line each: what failed / what worked and why)
+- 2026-12-16 VQCC: competition verifiers live at /kaggle/input/<comp>/verifiers/<task>/verify_submission_<task>.py; ROOT = parents[2] of that file (kickmix dir next to verifiers). CLI takes --salt. A CX swap of commuting gates changes the kmb hash -> different shot draw: public-salt gains from it do not transfer to private.
+- 2026-12-16 CPU sessions full (owner kernels): CPU-bound jobs can run on a GPU machine (separate session limit) when GPU quota would otherwise expire unused.
 - 2026-12-16 Santa: all public 124456 outputs are the same frontier; a public merge gives no edge, only own annealing (owner's santa-anneal kernels) can beat the line. Tool: tools/santa_merge.py (referee replay + per-puzzle min).
 
 ## Debug log
@@ -143,9 +154,9 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## In flight (kernels pushed but not yet harvested)
 | pushed at | comp | kernel ref | version | accel | purpose | expected outputs |
 |---|---|---|---|---|---|---|
-| 2026-12-16 03:55 | SANTA | submission (file merged.csv) | - | public 7-source merge, replay-verified | 124456 |
-| 2026-12-15 22:44 | SB | submission 59920204 (from necogy/sb-round2-v9-repro v1, COMPLETE) | v1 | CPU rerun | V9 H25c policy | public score; expect ~0.0092 |
-| 2026-12-15 20:21 | NTL | submission 59916050 (from necogy/ntl-743-repro v1) | v1 | GPU T4 rerun | scoring rerun of 0.743 fork on hidden test (commit v1 COMPLETE) | public score; check `competitions submissions name-that-llm` |
+| 2026-12-16 07:58 | SANTA | submission (merged.csv, 9 public 124450 outputs) | - | file | baseline refresh | 124450 |
+| 2026-12-16 07:56 | VQCC | necogy/vqcc-kink-salt-audit | v2 | GPU T4 machine (CPU slots full), CPU-bound | 3-salt re-verify of goodpjw2008 33.6390 archive (dqi cand, invsqrt cand vs our base) + chemistry; audit.json | if all PASS and cand invsqrt cheaper/ok -> submit goodpjw2008 zip (public 33.63898) |
+| 2026-12-16 08:00 | NTL | necogy/ntl-744-repro | v1 | GPU T4 | private fork of aikhmelnytskyy 0.744 (adds Llama-3.2-3B cl6 reader); commit run | when COMPLETE: submit -k necogy/ntl-744-repro -v 1 -f submission.parquet |
 
 ## Infra notes
 - 2026-12-15 23:38: www.kaggleusercontent.com is now ALLOWED: `kaggle kernels output <ref>` works (logs + output files, tested on necogy/sb-round2-v9-repro). Use kernel outputs for metrics, verification and harvest gate 1; older notes saying outputs are unreadable are obsolete.
@@ -159,12 +170,15 @@ Kaggle free GPU ~30 h/week (resets weekly). Record each night's GPU hours here.
 | date | comp | kernel | accel | hours | result |
 |---|---|---|---|---|---|
 | 2026-12-15 | NTL | ntl-743-repro v1 commit | T4 | ~0.05 | sample-rows path only |
-| 2026-12-15 | NTL | submission 59916050 rerun | T4 | ? (up to 9; may count to quota) | pending |
+| 2026-12-15 | NTL | submission 59916050 rerun | T4 | ~4.5 | 0.743 |
+| 2026-12-16 | VQCC | vqcc-kink-salt-audit v1-v3 | T4 machine (CPU work) | ~1.5 est | pending |
+| 2026-12-16 | NTL | ntl-744-repro v1 commit | T4 | pending | pending |
 | week of 12-14 | total known | | | ~0.05 + NTL rerun | |
 
 ## Run log (newest first)
 | date | what ran | outcome | submitted? | public score |
 |---|---|---|---|---|
+| 2026-12-16 07:46 | WORK: harvested NTL 0.743 (rank 1.6%), SB 0.00927, Santa 124456; Santa public frontier 124450 merged+verified+submitted (124450); VQCC salt-audit kernel pushed (v1/v2 path bug, v3 running on GPU machine); NTL 0.744 fork pushed | Santa 124450 | Santa | 124450 |
 | 2026-12-16 03:46 | WORK (careful, after missed 00:46): NTL+SB still PENDING; LB lines refreshed; Santa public merge 124456 verified + submitted; CPU full (owner kernels); VQCC 33.6390 public found, deferred to verified run | Santa submitted | Santa | pending |
 | 2026-12-15 23:33 | LIGHT (no-op): NTL 59916050 + SB 59920204 still PENDING; owner's santa-anneal-s0..s3 kernels seen (owner-run, not ours: do not touch) | nothing due | no | - |
 | 2026-12-15 23:30 | LIGHT: NTL/SB still PENDING; quota GPU 6.61/30 h, TPU 0/20; Santa found joined (owner 124457); inspected triwalk dataset, launch deferred to WORK run (helper module missing) | nothing launched | no | - |

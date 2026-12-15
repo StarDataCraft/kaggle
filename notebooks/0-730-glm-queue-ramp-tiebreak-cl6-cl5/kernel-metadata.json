@@ -61,11 +61,11 @@
   ],
   "model_sources": [
     "alexchilton/llama-3-1-8b-base/Transformers/default/1",
-    "qwen-lm/qwen-3/Transformers/8b-base/1",
     "qwen-lm/qwen-3/Transformers/14b-base/1",
+    "qwen-lm/qwen-3/Transformers/4b-base/1",
+    "qwen-lm/qwen-3/Transformers/8b-base/1",
     "qwen-lm/qwen-3/Transformers/14b/1",
     "qwen-lm/qwen-3/Transformers/8b/1",
-    "qwen-lm/qwen-3/Transformers/4b-base/1",
     "qwen-lm/qwen-3-embedding/Transformers/8b/1",
     "qwen-lm/qwen2.5/Transformers/7b/1",
     "qwen-lm/qwen2.5/Transformers/14b/1"
