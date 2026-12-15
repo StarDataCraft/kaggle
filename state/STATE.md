@@ -103,6 +103,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Owner pause until: none
 - Backoff until: none
 - Run starts (last 10, newest first):
+  - 2026-12-15 23:33 verification (manual, not a slot)
   - 2026-12-15 23:30 LIGHT (late 21:46 slot)
   - 2026-12-15 22:03 night deep
 
@@ -136,7 +137,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 | 2026-12-15 20:21 | NTL | submission 59916050 (from necogy/ntl-743-repro v1) | v1 | GPU T4 rerun | scoring rerun of 0.743 fork on hidden test (commit v1 COMPLETE) | public score; check `competitions submissions name-that-llm` |
 
 ## Infra notes
-- 2026-12-15 23:33 verification run (owner, manual fire): (1) memory dataset download OK and save OK (re-downloaded copy identical to the saved STATE); (2) quota endpoint OK (GPU 6.61/30 h, TPU 0/20 h); (3) GitHub: no add_repo tool in this session; the working directory /home/claude/kaggle is already a clone of StarDataCraft/kaggle (main). Push result: see next line.
+- 2026-12-15 23:33 verification run (owner, manual fire): (1) memory dataset download OK and save OK (re-downloaded copy identical to the saved STATE); (2) quota endpoint OK (GPU 6.61/30 h, TPU 0/20 h); (3) GitHub: no add_repo tool in this session; the working directory /home/claude/kaggle is already a clone of StarDataCraft/kaggle (main). Push OK (a35a561..60759e3 main), so scheduled-task pushes now work from this clone; earlier 'push refused 403' note is obsolete.
 - This state lives in the private notebook necogy/nightly-agent-state (state.py holds this markdown in a raw triple-quoted string named STATE; never put three double-quotes in this file). www.googleapis.com was allowed on 2026-12-15 (dataset uploads and VQCC zip uploads should now work); notebook push/pull/output work.
 - 2026-12-15: `kaggle kernels output` for OTHER users' kernels fails: www.kaggleusercontent.com blocked by the agent proxy (403). Reproduce public results by forking into our own private notebook instead.
 - 2026-12-15 22:30 night run: no add_repo tool; plain git clone of StarDataCraft/kaggle works (read), push refused 403 by git proxy (repo not authorized for this scheduled task). backup.sh ran fine locally.
@@ -155,6 +156,7 @@ Kaggle free GPU ~30 h/week (resets weekly). Record each night's GPU hours here.
 ## Run log (newest first)
 | date | what ran | outcome | submitted? | public score |
 |---|---|---|---|---|
+| 2026-12-15 23:33 | VERIFICATION (owner manual fire, not a schedule slot): memory save/download OK, quota OK, GitHub push OK; NTL/SB still PENDING | nothing launched | no | - |
 | 2026-12-15 23:30 | LIGHT: NTL/SB still PENDING; quota GPU 6.61/30 h, TPU 0/20; Santa found joined (owner 124457); inspected triwalk dataset, launch deferred to WORK run (helper module missing) | nothing launched | no | - |
 | 2026-12-15 22:03 | night: VQCC 33.63890 confirmed (rank 321, top10%); NTL 0.743 still pending; SB V9 fork pushed (CPU); next-project search -> santa-2026 (needs Join), GGA candidate; HF scan: nothing open with prize; GitHub push refused | SB V9 submitted | SB 59920204 | VQCC 33.63890 |
 | 2026-12-15 20:18 | short: NTL 0.743 fork submitted (59916050); VQCC 33.63890 repro verified + submitted (59916210) | pending scores | both | - |
