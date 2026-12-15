@@ -1,0 +1,21 @@
+{
+  "id": "necogy/churned",
+  "id_no": 66540577,
+  "title": "churned",
+  "code_file": "churned.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "mkechinov/ecommerce-behavior-data-from-multi-category-store"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:5439620d9e9d1944f6c7ed0711374b2f8a603e27bdda6f44b3a207c225454d7b",
+  "machine_shape": "None"
+}

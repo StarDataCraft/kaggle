@@ -1,0 +1,12 @@
+# competition data and outputs never go into git (competition rules forbid redistribution)
+*.csv
+*.parquet
+*.zip
+*.npz
+*.kmb
+*.kmx
+*.pt
+*.bin
+*.safetensors
+out/
+data/

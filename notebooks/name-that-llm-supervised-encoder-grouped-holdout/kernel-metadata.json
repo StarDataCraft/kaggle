@@ -1,0 +1,25 @@
+{
+  "id": "necogy/name-that-llm-supervised-encoder-grouped-holdout",
+  "id_no": 151332348,
+  "title": "Name That LLM - supervised encoder grouped holdout",
+  "code_file": "name-that-llm-supervised-encoder-grouped-holdout.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "crtproduction/name-that-llm-open-pool"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "name-that-llm"
+  ],
+  "model_sources": [
+    "mtnash/deberta-v3-small/Transformers/default/1"
+  ],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "None"
+}
