@@ -29,6 +29,9 @@ STATE.md holds the facts. When they disagree: owner's latest words > this file >
   competition ends and the final score is out. Abandon only for a concrete, recorded reason.
 - Night summary: the 03:46 run (last before 07:00; else the 07:46 run) ends with an overnight summary per
   competition: status 维系/已放弃, best score vs medal line, what changed, what runs next; pushed to the owner.
+- Final-score debrief (owner rule 2026-12-16): when a competition we submitted to has ended and the final score/rank is out
+  (check `kaggle competitions leaderboard`/submissions for private-LB results; the first run after the end does this),
+  send the owner a Chinese debrief once (section 12) and mark it done in STATE ("Debriefs").
 - No slacking: work lost to a usage lock-out is recorded under "Missed runs" and made up afterwards.
 - Compute must run continuously, nights included (long checkpointed kernels; section 3).
 
@@ -145,6 +148,18 @@ exactly what shakes down. From deadline - 72 h:
 ## 12. After a competition
 - Final postmortem in STATE.md Lessons (what moved the score, what wasted resources) and in the repo
   (tools/ and lessons/), so the next competition starts from it.
+- DEBRIEF for the owner (once per finished competition; owner wants to understand, not just see a number). Style from the
+  owner's attachment (a prompt: pick one graduate-level concept from the field and explain it so a curious non-expert gets it
+  while staying precise; the screenshot is cut off, so this is the adapted form). Write in plain Chinese, no jargon dumps:
+  1. Result: final rank/percentile/medal/prize vs public-LB rank (shake-up?), what we submitted and which two were selected.
+  2. The problem in one paragraph: what the competition asked and why it is hard.
+  3. What actually moved our score (2-4 items) and what did not; one honest line on luck vs skill.
+  4. One graduate-level concept at the heart of this competition (e.g. a metric, a validation scheme, a model family, a
+     search method): intuition first, then an everyday analogy, then the precise statement, then where it showed up in our work.
+  5. What the winners did differently (read the top solutions/discussions once they are public) and what we reuse next time.
+  6. Profile impact (medal, tier progress, points) and the next project.
+  Keep it about one screen to two screens; send it with SendUserMessage + push, append to STATE 'Debriefs', and put the full
+  text in the repo under lessons/<competition>.md.
 - Suggest to the owner (not do) a public notebook or write-up when it would add profile value.
 
 ## 13. Reuse

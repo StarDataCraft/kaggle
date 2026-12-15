@@ -18,6 +18,9 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Project choice: improves the Kaggle profile (medals / tiers) AND has a cash prize.
 - Auto-submit is allowed when the validated score is better than our current best. Keep >=1 daily submission spare per competition. Never change the owner's final-submission selection.
 - Never spend money. Never create a second account. Credit public notebooks we build on (in description + notebook text).
+- Owner rule (2026-12-16 08:21): every competition carries status 维系 (maintained, improve until it ends and the score is out) or 已放弃 (abandoned, with reason). The 03:46 run ends with a night summary (Night summaries section, last 7).
+- Owner rule (2026-12-16 08:10): method = PLAYBOOK.md v2 (= GitHub skills/kaggle-autopilot/SKILL.md): research brief per comp, entry timing, route A/B, 3-gate harvest, CV+holdout anti-overfit, final-selection gate at T-72h/T-24h. Add 'Brief: <comp>' and 'Submissions: <comp>' sections as you work.
+- Owner rule (2026-12-16 08:40): when a competition we submitted to ends and the final score is out, send a one-time Chinese DEBRIEF (PLAYBOOK section 12: result, problem, what moved the score, one graduate-level concept explained, winners' ideas, profile impact). Track under 'Debriefs' below.
 - Owner rule (2026-12-15 23:43): be flexible but never slack; work lost to a usage reset must be made up afterwards.
 - Owner rule (2026-12-15): give each competition at most ~30 min of agent work per run; no validated improvement -> move to the next one.
 - Owner rule (2026-12-15 22:51): split effort HALF/HALF. (a) Medal track: start from the best public solution, BUT every submission must also carry at least one idea of our own (a validated change: own search/tuning/robustness step, own ensemble member, etc.); a plain copy is only allowed as a short-lived baseline. Write what our own idea was in the submission message and in STATE. (b) Prize track: one competition gets original research aimed at the prize places; public code is only the starting point.
@@ -104,6 +107,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Pending owner actions
 - SANTA: Join https://www.kaggle.com/competitions/santa-2026 (accept rules). Optional: also generalist-gaming-agent.
 - PELE: decide whether to pursue (needs GitHub repo, free LLM key, Docker Hub login + production.cloudfront.docker.com).
+
+## Night summaries (newest first, keep 7)
 
 ## Usage (Claude usage guard; see USAGE GUARD in the task prompt)
 - Schedule (JST): DEEP 12:47 (<=90 min); WORK every 3 h at 00:46, 03:46, 07:46, 10:46, 15:46, 18:46, 21:46 (<=45 min each, nights included: owner wants the night worked hard, with long multi-hour kernels launched 18:46-03:46). After a missed run (usage lock-out): one careful run, then full strength + catch up all missed work.
@@ -200,3 +205,7 @@ Increment when a night brings no validated improvement; reset on improvement. At
 
 
 
+
+
+## Debriefs
+(none yet; one entry per finished competition: name, date sent)
