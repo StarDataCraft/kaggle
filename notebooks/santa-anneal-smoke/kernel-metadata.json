@@ -1,0 +1,29 @@
+{
+  "id": "necogy/santa-anneal-smoke",
+  "id_no": 152368951,
+  "title": "santa-anneal-smoke",
+  "code_file": "santa-anneal-smoke.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "goodpjw2008/santa-2026-dag-lns-programs"
+  ],
+  "kernel_sources": [
+    "ozertuu/santa-2026-open-frontier-lb-124-458",
+    "omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-458",
+    "jinusun/santa-2026-lb-124-458-register-wall-atlas",
+    "dennis6886/santa-2026-public-program-portfolio",
+    "eldlabl0/santa-s-not-real"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "None"
+}

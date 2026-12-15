@@ -1,0 +1,21 @@
+{
+  "id": "necogy/sb-round2-v9-repro",
+  "id_no": 152357692,
+  "title": "sb-round2-v9-repro",
+  "code_file": "sb-round2-v9-repro.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "None"
+}
