@@ -1,5 +1,7 @@
 
 
+
+
 # Nightly Kaggle agent — shared state
 
 Lock: none (setup session, 2026-12-15 16:5x JST, done)
@@ -66,8 +68,6 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Note: the HF competitions org mostly hosts old competitions; active ones are spaces by other orgs. Candidates (name | host | prize | deadline | fit):
 
 ## Pending owner actions
-- Allow www.googleapis.com (file uploads: VQCC zip, dataset create).
-- Connect GitHub to Claude + create a private backup repo (then back up notebooks + this state each night).
 - PELE: decide whether to pursue (needs GitHub repo, free LLM key, Docker Hub login + production.cloudfront.docker.com).
 
 ## In flight (kernels pushed but not yet harvested)
@@ -75,8 +75,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 |---|---|---|---|---|---|---|
 
 ## Infra notes
-- This state lives in the private notebook necogy/nightly-agent-state (state.py holds this markdown in a raw triple-quoted string named STATE; never put three double-quotes in this file). Dataset uploads fail: www.googleapis.com is not allowed in the agent network; notebook push/pull/output work.
-- If www.googleapis.com is later allowed, file submissions (VQCC zip) can go straight from the workspace; otherwise submit from a notebook's output file with `kaggle competitions submit <comp> -k necogy/<kernel> -v <N> -f <file> -m ...` and record whether that works.
+- This state lives in the private notebook necogy/nightly-agent-state (state.py holds this markdown in a raw triple-quoted string named STATE; never put three double-quotes in this file). www.googleapis.com was allowed on 2026-12-15 (dataset uploads and VQCC zip uploads should now work); notebook push/pull/output work.
+- GitHub backup repo: StarDataCraft/kaggle (private). Push works (first backup pushed 2026-12-15 16:55 JST). Backup = scripts/backup.sh in the repo.
 
 ## GPU / quota ledger
 Kaggle free GPU ~30 h/week (resets weekly). Record each night's GPU hours here.
@@ -93,5 +93,7 @@ Increment when a night brings no validated improvement; reset on improvement. At
 - VQCC: 0
 - NTL: 0
 - SB: 0
+
+
 
 
