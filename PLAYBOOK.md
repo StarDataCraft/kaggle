@@ -16,6 +16,11 @@ harvesting, ensemble diversity, treating tokens/GPU as an investment portfolio).
 - TPU (20 h/week, unused so far) is free too: use it for jobs that run on TPU (JAX/PyTorch-XLA, LLM inference
   with TPU-ready code). Do not port code to TPU if that costs more than ~30 min of agent time.
 - CPU notebooks are free and parallel: keep searches/tuning there.
+- Keep compute running continuously (owner, 2026-12-15): the Claude runs are short check-ins; the real work is Kaggle
+  kernels that run for hours on Kaggle's servers. Design experiments as long, checkpointed jobs (several hours,
+  up to ~9-11 h, writing partial metrics/results every ~30 min so a killed run still yields data) rather than many
+  short ones. Before the night (18:46 WORK run and the 21:46 run), every idle slot must get a multi-hour job, so
+  CPU/GPU/TPU work straight through until the 07:46 run. Night LIGHT runs only harvest, submit and relaunch.
 - ROI ledger: for every experiment record agent minutes + GPU/TPU hours in, validated score delta out.
   Next compute goes to the competition/idea with the best (expected rank gain) / (cost). An idea that spent
   resources with no gain is a closed position: write the lesson, do not retry it unchanged.
