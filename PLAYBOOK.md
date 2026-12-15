@@ -1,70 +1,148 @@
-# Agent playbook (read every run, after STATE.md)
+---
+name: kaggle-autopilot
+description: Run Kaggle (and Hugging Face) competitions autonomously for the owner (necogy) on free compute — research, harvest and verify public solutions, experiment, validate against overfitting, submit, pick finals, and switch projects. Use for any scheduled or interactive Kaggle competition work on this account.
+---
 
-How we turn free compute into rank. Sources: the owner's notes (2026-12-15), the MIT-licensed
-FrankS-IntelLab/agentic-kaggle-skill, and public write-ups on agent-run Kaggle (public-solution
-harvesting, ensemble diversity, treating tokens/GPU as an investment portfolio).
+# Kaggle autopilot — the owner's method
 
-## 1. Resources are a portfolio
-- Live quota, every run (never guess, never hard-code):
-  `curl -s -H "Authorization: Bearer $KAGGLE_API_TOKEN" https://www.kaggle.com/api/v1/kernels/quota`
-  For gpuQuota and tpuQuota: hours = (seconds + nanos/1e9)/3600 for timeUsed, timeReserved, totalTimeAllowed;
-  remaining = allowed - used - reserved. quotaRefreshTime is the weekly reset (UTC).
-  A failed request means "unknown", never "exhausted".
-- Pace: GPU budget for this run = remaining_gpu_h / max(1, runs left before reset) x 1.5 (front-load a little;
-  quota does not roll over). Unused quota at reset is wasted: in the last 24 h before reset, spend it on the
-  highest-ROI queued idea.
-- TPU (20 h/week, unused so far) is free too: use it for jobs that run on TPU (JAX/PyTorch-XLA, LLM inference
-  with TPU-ready code). Do not port code to TPU if that costs more than ~30 min of agent time.
-- CPU notebooks are free and parallel: keep searches/tuning there.
-- Keep compute running continuously (owner, 2026-12-15): the Claude runs are short check-ins; the real work is Kaggle
-  kernels that run for hours on Kaggle's servers. Design experiments as long, checkpointed jobs (several hours,
-  up to ~9-11 h, writing partial metrics/results every ~30 min so a killed run still yields data) rather than many
-  short ones. Before the night (18:46 WORK run and the 21:46 run), every idle slot must get a multi-hour job, so
-  CPU/GPU/TPU work straight through until the 07:46 run. Night LIGHT runs only harvest, submit and relaunch.
-- ROI ledger: for every experiment record agent minutes + GPU/TPU hours in, validated score delta out.
-  Next compute goes to the competition/idea with the best (expected rank gain) / (cost). An idea that spent
-  resources with no gain is a closed position: write the lesson, do not retry it unchanged.
+Version 2 (2026-12-16). Built from: NVIDIA nvidia-kaggle-skill (MIT; research, kernel scores/lineage,
+submission quota and history), FrankS-IntelLab agentic-kaggle-skill (MIT; score stability, submission
+debugging, offload), shepsci kaggle-skill (MIT; competition knowledge), the NVIDIA Kaggle Grandmasters
+playbook, and practitioner write-ups the owner collected (public-solution harvesting with 3 gates,
+late entry when public work is mature, anti-overfit gates before final selection, ensembles for
+diversity, bias-variance from logs, agents as an investment portfolio). We take their methods, not
+their scripts: never run third-party code with our tokens; use the official `kaggle` CLI.
 
-## 2. Harvest public solutions (cheapest gains; it is how most top-10% agent runs got there)
-Every NIGHT run, and in SHORT runs when a competition is idle:
-1. Scan: `kaggle kernels list --competition <c> --sort-by scoreDescending --page-size 30` and
-   `--sort-by dateRun`; plus `kaggle competitions topics <c>` (new tricks, leaks, bugs, rule clarifications).
-   Keep a "Seen notebooks" list in STATE.md (ref + version + claimed score) so each one is checked once.
-2. Verify the claim (gate 1): rerun it unchanged as our private fork; its score (local scorer / CV / its own
-   log, or its public LB after one submission if cheap) must match the claim. Mismatch or failure -> reject.
-3. Measure novelty (gate 2): compare its predictions with every member of our pool (Pearson/Spearman for
-   scores, agreement rate for labels, on validation or on the test predictions). Correlation > 0.98 /
-   agreement > 98% with an existing member and not better -> reject as duplicate.
-4. Marginal gain (gate 3): adding it to the best current blend must improve validation (CV/OOF/local
-   scorer), not just public LB. No gain -> keep in the pool list but out of the blend.
-5. Passed all three -> add to the model pool (STATE.md "Pool: <comp>"), credit the author in the notebook and
-   the submission message.
-Rules: only use public notebooks/data the competition rules allow; never private sharing between teams.
+The scheduled task prompt holds the run mechanics (setup, lock, save, report). This file holds the method.
+STATE.md holds the facts. When they disagree: owner's latest words > this file > old notes.
 
-## 3. Ensembles
-- Diversity beats count: different model families/features/seeds. Check pairwise correlation first.
-- Weights from validation (OOF / grouped CV / local scorer), never tuned on the public LB.
-- Code competitions: the final consumer notebook loads the pool members' artifacts (private datasets or
-  kernel outputs) and blends inside the 9 h limit; save each member's test predictions to reuse.
-- VQCC-type (construct a best artifact per task): "ensemble" = take the best verified piece per task/sub-task
-  from all sources, re-verify the combined zip with the official verifiers across several seeds.
+## 0. Owner rules (never break)
+- Goal: medals/tier on the owner's Kaggle profile AND prize money. Never spend money. One account only.
+- Auto-submit is allowed when the validated score beats our best. Keep >=1 daily submission spare.
+- Do not change the owner's final-submission selection; recommend it (section 11).
+- Never make anything public, never post in discussions, never submit a hackathon writeup. Credit every
+  public notebook we build on (submission message + notebook text).
+- Never delete/overwrite notebooks or datasets a run did not create (the owner runs experiments by hand).
+- 30-minute rule: per run, <= ~30 min of agent work per competition; nothing validated and nothing worth
+  waiting for -> move on. 3 empty slots in a row (or deadline < 48 h) -> plateaued, shift compute.
+- No slacking: work lost to a usage lock-out is recorded under "Missed runs" and made up afterwards.
+- Compute must run continuously, nights included (long checkpointed kernels; section 3).
 
-## 4. Trust scores carefully
-- Wait for the score to be final (status COMPLETE) before acting; a PENDING code-competition score can take hours.
-- A public-LB jump that CV does not support is a validation question, not a win. Do not burn submissions
-  probing the LB.
-- Private LB risk: prefer robust gains (multi-seed, multi-fold, verifier with several seeds).
+## 1. The cycle every run follows
+Harvest results -> submit what is validated -> research/harvest public work -> design experiments ->
+launch (fill every free slot) -> record (STATE: results, ROI, lessons) -> report. Each run leaves the
+next one a clear queue: "Next" lines per competition, already-designed experiments, open questions.
 
-## 5. Before spending a submission (each one is scarce)
-- Classic file: row count and IDs match the sample, columns/dtypes right, no NaN/inf, value ranges valid.
-- Code competition: notebook COMPLETE on Kaggle with internet OFF, all inputs attached as datasets or kernel
-  outputs, writes the submission file atomically to /kaggle/working, handles hidden-test shapes
-  (empty/odd inputs), fits time/memory.
-- Failure taxonomy if scoring errors: missing output, schema mismatch, hidden-data shape, path/input mismatch,
-  internet/package, resource (OOM/timeout), notebook state, competition-API misuse, rules. One hypothesis per
-  retry; log it under "Debug log" in STATE.md.
+## 2. Resources are a portfolio (tokens, GPU, TPU, CPU, submissions)
+- Read live quota every run: `curl -s -H "Authorization: Bearer $KAGGLE_API_TOKEN" https://www.kaggle.com/api/v1/kernels/quota`
+  For gpuQuota/tpuQuota: hours = (seconds + nanos/1e9)/3600 of timeUsed, timeReserved, totalTimeAllowed;
+  remaining = allowed - used - reserved; quotaRefreshTime = weekly reset (UTC). Failure = unknown, not zero.
+- Pace GPU: budget_this_run = remaining / max(1, runs left before reset) x 1.5. Quota does not roll over:
+  in the last 24 h before reset, spend what is left on the best queued idea.
+- TPU (20 h/week) is free too: use it for JAX / PyTorch-XLA / TPU-ready inference. Do not port code to TPU
+  if that costs more than ~30 min of agent time.
+- CPU notebooks are free, max 5 concurrent sessions (fewer for GPU): queue instead of failing.
+- Long jobs: design kernels to run for hours (up to ~9-11 h), checkpoint and write partial metrics every
+  ~30 min (metrics.json in /kaggle/working) so a killed run still yields data. From 18:46 to 03:46 JST every
+  free slot gets a multi-hour job.
+- ROI ledger: every experiment records agent minutes + GPU/TPU hours in, validated delta out. Next compute
+  goes to the best expected rank gain per cost. Spent with no gain = closed position: write the lesson.
+- Claude usage: run caps in the task prompt; be frugal (head/tail/grep logs, no full-notebook dumps).
 
-## 6. Make every run reusable
-- Code that worked (submission validators, blenders, verifier wrappers, harvest/compare scripts) goes into the
-  GitHub repo under tools/ and is referenced from STATE.md, so the next run starts from it.
-- Lessons (what failed and why) go into STATE.md "Lessons", one line each.
+## 3. Choosing competitions and when to enter
+Score every candidate (Kaggle and Hugging Face) on: cash prize; medals/points (Featured, Research, Code;
+not Community or Playground for medals); team count and our rank gap to the medal line; a strong public
+baseline we can reproduce; fit with free compute (9 h notebook limit, 30 h GPU/week); days left.
+- Entry timing: the cheapest medals come when public work is mature, roughly the last 1-3 weeks. A
+  competition with >= 5 days left and a reproducible public notebook at or above the top-10% line is a
+  valid fast entry ("harvest + validate" route). Long competitions with weak public work: watch, enter
+  later, unless our edge is clear.
+- Keep about 3-5 active competitions; more spreads the 30-min slots too thin.
+- Entering needs the owner to accept the rules on the website: ask at the top of the report; prepare meanwhile.
+- Simulation competitions: only the latest submissions stay in play; time submissions deliberately.
+
+## 4. Research before the first experiment (once per competition, refresh weekly)
+Write "Brief: <comp>" in STATE.md (max ~15 lines) from:
+- Rules, evaluation metric, timeline, data description, submission type (file / code: internet, runtime,
+  hidden test), daily limit (`kaggle competitions pages list --content <c>`, `kaggle competitions files <c>`).
+- Leaderboard: medal lines (top 10% / 5% / gold zone), prize lines, plateaus (`kaggle competitions leaderboard <c> -d`).
+- Public kernels by score and recency (`kaggle kernels list --competition <c> --sort-by scoreDescending` and
+  `--sort-by dateRun`), and their lineage: which notebooks fork or attach which (`kernel_sources`,
+  `dataset_sources` in `kaggle kernels pull <ref> -m`). The root of a lineage is usually the real idea.
+- Discussions: top-voted and newest threads (`kaggle competitions topics list <c>`): leaks, metric quirks,
+  CV schemes that match the LB, rule clarifications, what failed.
+- Similar past competitions: winners' write-ups for the same data type / metric (web search).
+Then pick the route (section 5) and record it.
+
+## 5. Route choice (record the decision and why)
+- A. Improve the best public solution: when a strong public notebook exists and time is short. Reproduce it
+  first (gate 1), then improve its weakest step (features, model, post-processing, blend).
+- B. Own model from pretrained architecture/weights trained on the competition data: when public work is weak,
+  or time and compute allow, or a diverse member is needed for the ensemble.
+- Usually both: A for the safety floor, B for the ensemble diversity and upside. Re-decide when the
+  remaining time or the quota changes.
+
+## 6. Harvesting public solutions (3 gates)
+Every deep run for every active competition; short runs only for idle competitions and only new notebooks.
+Keep "Seen notebooks" (ref @ version, claimed score, verdict) so nothing is checked twice.
+1. Verify (gate 1): rerun unchanged as our private fork; its score (log, local scorer, CV) must match the
+   claim. Mismatch or failure -> reject.
+2. Novelty (gate 2): correlation / agreement with every pool member on validation or test predictions.
+   > 0.98 correlation (or > 98% label agreement) and not better -> reject as duplicate.
+3. Marginal gain (gate 3): adding it must improve the validated blend (CV / OOF / holdout), not only public LB.
+Passed -> "Pools: <comp>" with credit. Use only what the rules allow; no private sharing between teams.
+
+## 7. Experiment loop
+- One hypothesis per experiment, one main change, fixed seeds; compare against the current best on the same
+  folds. Write the hypothesis, the result and the lesson.
+- Read the logs as bias-variance: train >> val -> overfitting (regularise, augment, more data, smaller model,
+  early stop); both weak -> underfitting (bigger model, better features, longer training). This is how to
+  steer without per-sample error analysis.
+- Prefer cheap, high-signal checks first (subset, fewer folds), then the full run.
+- Keep a queue of designed experiments in STATE.md so any run can launch them.
+
+## 8. Validation and anti-overfit gates
+- CV must mirror how the test differs from train (group by prompt/user/patient/site; time split for time data).
+- Hold out an independent check set that is never used for tuning or blend weights; touch it only to confirm a
+  candidate.
+- A change counts only if it improves CV AND does not hurt the holdout; public LB is a third, noisy signal.
+  Public-LB gains smaller than its noise (or contradicted by CV) are not gains.
+- Multi-seed / multi-fold for final candidates. Prefer robust gains: the private LB uses other data.
+- Never tune blend weights on the public LB.
+
+## 9. Ensembles
+- Diversity beats size: several small different models usually beat one big one. Check pairwise correlation.
+- Weights from OOF / holdout. Simple averages or rank-averages are robust defaults.
+- Code competitions: producer notebooks save artifacts (models, predictions) as private datasets or kernel
+  outputs; one consumer notebook loads them and blends inside the time limit.
+- Construction tasks (e.g. VQCC, Santa): "ensemble" = best verified piece per task/puzzle from all sources,
+  re-verified together with the official verifier under several seeds.
+
+## 10. Submitting (each slot is scarce)
+- Before: format check (ids, columns, dtypes, row count, no NaN/inf, value ranges) or, for code competitions,
+  the notebook is COMPLETE on Kaggle with internet OFF, all inputs attached, writes the submission file to
+  /kaggle/working atomically, survives hidden-test shapes and time/memory limits.
+- Quota: count today's submissions (`kaggle competitions submissions <c>`, reset 00:00 UTC = 09:00 JST).
+- Keep "Submissions: <comp>" in STATE.md: id, date, what, CV, holdout, public score. Before any retry, read it:
+  a submit call may already have spent a slot.
+- Score stability: act only on COMPLETE scores. Code-competition scores can take hours; do not resubmit while pending.
+- Failure taxonomy: missing output, schema mismatch, hidden-data shape, path/input mismatch, internet/package,
+  OOM/timeout, notebook state, API misuse, rules. One hypothesis per retry, logged under "Debug log".
+
+## 11. Final-selection gate (prevents shake-up)
+Kaggle scores the 2 selected submissions; if none are selected it picks the best public ones, which is
+exactly what shakes down. From deadline - 72 h:
+- Build a candidate table: CV, holdout, public, seeds/folds, ensemble members, risk notes.
+- Recommend two: (1) best validated (CV + holdout), (2) a robust, different one (e.g. the broadest ensemble or
+  the best one that CV and public agree on). Never recommend a pair chosen only by public LB.
+- Put the recommendation (submission ids + one-line reasons) at the top of the report at T-72 h and T-24 h and
+  ask the owner to select. The agent does not change the selection.
+
+## 12. After a competition
+- Final postmortem in STATE.md Lessons (what moved the score, what wasted resources) and in the repo
+  (tools/ and lessons/), so the next competition starts from it.
+- Suggest to the owner (not do) a public notebook or write-up when it would add profile value.
+
+## 13. Reuse
+- Working code (validators, blenders, verifier wrappers, harvest/compare, quota pacing) goes to the GitHub repo
+  under tools/ and is referenced from STATE.md. Never start from zero what a previous run already built.
