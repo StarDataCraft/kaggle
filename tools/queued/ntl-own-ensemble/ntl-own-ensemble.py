@@ -53,8 +53,7 @@ def group_prompts(texts, size=18, iters=30, seed=0):
     return lab
 
 train = pd.read_csv(find('train.csv', 'name-that-llm'))
-test = pd.read_csv(find('test.csv', 'name-that-llm'))
-sample = pd.read_parquet(find('sample_submission.parquet', 'name-that-llm'))
+test = pd.read_csv(find('test.csv', 'name-that-llm'), dtype={'id': str})
 labels = sorted(train.model.unique()); C = len(labels); y_tr = train.model.map({m: i for i, m in enumerate(labels)}).to_numpy()
 prompts = np.array(sorted(train.prompt_id.unique())); r2 = np.random.default_rng(SEED); r2.shuffle(prompts); hold = set(prompts[:30])
 is_hold = train.prompt_id.isin(hold).to_numpy()
@@ -62,7 +61,7 @@ VALIDATE = len(test) < 200
 if VALIDATE:
     ev = train[is_hold].reset_index(drop=True); texts = list(ev.text.astype(str)); probe_idx = np.where(~is_hold)[0]
 else:
-    texts = list(test.text.astype(str)); probe_idx = np.arange(len(train))
+    texts = [t if t.strip() else '.' for t in test.text.fillna('').astype(str)]; probe_idx = np.arange(len(train))
 log('mode', 'validate' if VALIDATE else 'test', 'n', len(texts))
 dev = 'cuda:0'
 from transformers import AutoTokenizer, AutoModelForCausalLM, AutoModelForSequenceClassification
@@ -147,10 +146,10 @@ if VALIDATE:
     res['ensemble'] = [bacc(ens.argmax(1)), bacc(pred)]
     res['ensemble_true_groups'] = bacc(assign(ens, ev.prompt_id.to_numpy(dtype=object)))
     log('HOLDOUT', res); json.dump(res, open(f'{W}/metrics.json', 'w'), indent=1)
-    sub = sample.copy(); sub['model'] = labels[0]
+    sub = test[['id']].copy(); sub['model'] = labels[0]
 else:
     sizes = np.bincount(groups); log('groups', len(sizes), 'size min/max', sizes.min(), sizes.max())
     sub = test[['id']].copy(); sub['model'] = [labels[i] for i in pred]
-    sub = sample[['id']].merge(sub, on='id', how='left'); assert sub.model.notna().all()
+    assert len(sub) == len(test) and sub.model.notna().all()
 sub.to_parquet(f'{W}/submission.parquet.tmp', index=False); os.replace(f'{W}/submission.parquet.tmp', f'{W}/submission.parquet')
 log('DONE', sub.shape)
