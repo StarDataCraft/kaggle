@@ -1,0 +1,25 @@
+{
+  "id": "necogy/vqcc-33-63898-lb-l1-kink-refinement-6-83e-11",
+  "id_no": 152461961,
+  "title": "VQCC | 33.63898 LB | L1 Kink Refinement +6.83e-11",
+  "code_file": "vqcc-33-63898-lb-l1-kink-refinement-6-83e-11.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "konradbhopenottaken/qcc-light-mu-selector-dqi",
+    "ozertuu/quantum-sim-linalg-cache",
+    "aaronflouro/vqcc-33-62172-bundle"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "google-verifiable-quantum-circuit-compilation"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:9a6bcfda6d03b2cd9aa347ee8c1bae62043328ed0f4afe9bda014e4f8bbf9435",
+  "machine_shape": "NvidiaTeslaT4"
+}

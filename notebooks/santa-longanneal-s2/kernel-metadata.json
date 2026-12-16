@@ -1,0 +1,31 @@
+{
+  "id": "necogy/santa-longanneal-s2",
+  "id_no": 152496181,
+  "title": "santa-longanneal-s2",
+  "code_file": "santa-longanneal-s2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "goodpjw2008/santa-2026-dag-lns-programs"
+  ],
+  "kernel_sources": [
+    "goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-446",
+    "ozertuu/santa-2026-open-frontier-lb-124-446",
+    "dennis6886/santa-2026-public-program-portfolio",
+    "jinusun/santa-2026-lb-124-446-register-wall-atlas",
+    "boruikang/santa-2026-live-intel-frontier-lb-124-446",
+    "lijiancheng123/santa-2026-lb-124-446-rebuilding-0248-0413",
+    "viktorbarbarich/search-animated-in-3blue1brown-style-124-446"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "None"
+}
