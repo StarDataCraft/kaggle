@@ -1,4 +1,4 @@
-# PELE: brief and writeup outline (2026-12-17, from the competition pages; kit guide not yet read)
+# PELE: brief and writeup outline (2026-12-17, from the competition pages and ple-bench.com guide + agents pages)
 
 Deadline 2027-01-05 23:59 UTC. Stage 1: writeup (<=2000 words, 3 figures) + repo; top 100 advance.
 Stage 2: 56 hidden tasks x 3 runs, organiser-paid sponsored model; prizes = top 3 mean score among
@@ -30,3 +30,10 @@ Run ablations first on the automated-check dev tasks (no judge cost).
   so Gemini dev runs cannot start here. Docker and uv exist here (2 cores, 8 GB); Kaggle notebooks have no Docker.
 - A scheduled run is <= 45/90 min, so full dev sweeps need a longer venue (owner's computer or CI) or small batches.
 - Free-tier quota may not cover 29 long tasks x 2 models x ablations: measure tokens on 2 tasks first.
+
+## Kit guide notes (ple-bench.com/competition/guide and /agents, read 2026-12-17 07:35)
+- submission.yaml: name, model_api, install (optional), serve, env (optional); unknown keys rejected.
+- `uv tool install harbor==0.20.0 --with websockets`; `uv run python eval/run.py ../my-harness` (`--tasks <id>`, `--regrade`, `--artifacts`).
+- `kit check` needs a local Docker daemon. A missing task folder in artifacts/ scores 0 for that task.
+- The guide does not allow own API keys (local test goes through kit/model_proxy with your own Vertex AI project);
+  the Kaggle Evaluation page allows a personal key or self-hosted model for dev artifacts. Unresolved: check the kit repo.
