@@ -32,7 +32,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - New competition entry needs the owner to click "accept rules" on the website: ask them, don't wait idle.
 
 ## Priority queue (update every run)
-0. Next runs: (a) NTL **TOP PRIORITY**: [PUSHED 18:12 by the gap-fill session; harvest + submit, do not push again] push necogy/ntl-own-ensemble to GPU as soon as a slot is free (files: repo tools/queued/ntl-own-ensemble/ and memory dataset ntl-own-ensemble.py + ntl-own-ensemble.kernel-metadata.json -> copy both into one dir, rename json to kernel-metadata.json, `kaggle kernels push -p <dir>`; ~10 GPU-min). When COMPLETE: check log 'HOLDOUT' reproduces ensemble ~0.7685, then `kaggle competitions submit name-that-llm -k necogy/ntl-own-ensemble -v <ver> -f submission.parquet -m "own pipeline: Qwen3 LoRA readers + frozen probe + own prompt grouping + assignment; Open Pool by crtproduction (CC BY-SA 4.0)"`. (b) harvest ntl-qwen8b-layerprobe (does adding an 8B probe to the ensemble raise holdout > 0.7685?). (c) Santa: harvest santa-longanneal-s0..s3 after ~23:30 JST, merge (tools/santa_merge.py) + newest public, submit if < 124446. (d) reader v3 (GPU queue #2) only with quota left after (a). (e) Then blend our members into the public 0.744 pipeline.
+0. Next runs: (a) NTL **TOP**: own ensemble ALREADY SUBMITTED at 18:19 (59959790, commit reproduced holdout 0.7685) -> do NOT push or submit it again; check its LB. If >= 0.744 it is the new base; if clearly below, investigate transfer (pool leakage on train-like prompts, test grouping). (b) GPU 6.47 h left at 18:20, no session running: re-push 8B probe (~4 h, tools/queued/ntl-qwen8b-layerprobe; check `kaggle kernels status` first so it is not pushed twice). Reader v3 (tools/queued/ntl-pool-lora-reader-v3, ~7 h) after the 12-19 reset. (c) Santa: harvest santa-longanneal-s0..s3 after ~23:30 JST, merge + newest public, submit if < 124437. (d) Then blend our members into the public 0.744 pipeline.
 1. NTL GOLD PLAN (owner approved 2026-12-16 12:35; execute in order, step 1 first, starting with the 12:47 DEEP run).
    Lines 12-16 12:20 (n 9799): gold = rank 29 = 0.791; prize top10 0.813; silver (5%, rank 490) = 0.743 = us (tied edge, fragile); top1% 0.752. ~350 teams sit at 0.743-0.744; 137 >= 0.745; 43 >= 0.78.
    Data: train 2699 = 150 prompts x 18 models (one passage per model per prompt); test ~4000 hidden. Errors concentrate in siblings (gemini-3.6/3.7/3.8-flash; gpt-5.6 terra/luna/sol; 5 Claude labels; glm-5.3 reads like Claude). External data allowed under rules 2.6 (public or reasonable cost). Open Pool v14 (crtproduction, 224k passages, 61 sources, gen_reasoning column, fidelity_by_source.csv; kimi-k3 real-like = gen_reasoning high). Other public sets: 24k Claude passages (kaanefekeles), 9,719 OpenAI responses (enaimaan), 18-model corpus (olegzholobov), reconstructed train prompts (pjmathematician). Thread 750462: early Qwen layers carry author signal.
@@ -134,7 +134,6 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-15 scan: White Circle HALO post-training competition ($200-400k) ENDED 12-10 (many writeup spaces). OpenADMET blind challenges (openbind-blind-challenge-1, alchemistry-2027-challenge, phare, cyp): prize unconfirmed, chemistry QSAR, profile value moderate; watch. nvidia/PhysicalAI-AV-OOD-Reasoning-Challenge-2026 and AV-Causal-Scenario-Retrieval: prize unknown, heavy compute. geniac-prize physical-AI (robotics, not feasible). No HF candidate beats Santa/GGA now.
 
 ## Pending owner actions
-- GPU (12-16 18:10): both GPU slots busy (wsdm27-replay + 8B probe); own-ensemble NTL submission needs ~10 GPU-min. Asked owner to leave one slot/quota free before 12-19.
 - NTL step 5: owner agreed (12-16 12:35) to provide FREE-tier API keys for data generation (no paid usage). Waiting for the keys and where they are stored; until then do steps 1-4. Never print keys; never commit them.
 - Optional: Join generalist-gaming-agent (https://www.kaggle.com/competitions/generalist-gaming-agent) if the owner wants GGA as the next project. (Santa already joined.)
 - NTL keys: owner ran necogy/gemini-key-test 12-16 ~12:47 JST (owner's kernel, not touched); tell the agent where the free-tier key is stored (Kaggle secret name) to start step 5.
@@ -164,6 +163,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
   - 2026-12-15 22:03 night deep
 
 ## Quota (live from https://www.kaggle.com/api/v1/kernels/quota — refresh every run, see PLAYBOOK §1)
+- 2026-12-16 18:20 JST: GPU used 23.5 h of 30 h (6.47 left), reserved 0, no GPU session running (wsdm27-replay and own-ensemble both COMPLETE).
 - 2026-12-16 18:09 JST: GPU used 23.39 h of 30 h (6.6 left), 2 sessions running (ntl-qwen8b-layerprobe + owner wsdm27-replay) = burning 2 h/h; could be empty by ~21:30 JST. TPU 0 of 20 h. CPU: 4 santa-longanneal + owner notebookda = 5/5.
 - 2026-12-16 12:50 JST: GPU used 16.67 h of 30 h (13.3 left), TPU 0 of 20 h, reset 2026-12-19 00:00 UTC. CPU: 4 santa-longanneal running.
 - 2026-12-16 12:15 JST: GPU used 16.09 h of 30 h (13.9 left), TPU 0 of 20 h, reset 2026-12-19 00:00 UTC. CPU: owner wsdm27-dev-eval + our 4 santa-longanneal = 5/5.
@@ -176,7 +176,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## GPU queue (push in order whenever a GPU slot is free; owner rule: spend all quota before 12-19 09:00 JST)
 - 17:40 quota [gap-fill 12-16 17:40]: used 22.31 of 30 h (7.7 left), owner's notebookda5dcb1d56 holds one slot; ntl-own-ensemble (~10 min) the other from 18:12; then re-push 8B probe (~4 h) to use the rest. Next job after the 12-19 09:00 JST reset: necogy/ntl-pool-lora-reader-v3 (ready in ~/gh/kaggle/tools/queued/ntl-pool-lora-reader-v3/: 1.7B 4000/label maxlen 384 + 4B 2500/label, ~7 h).
 - 13:35 quota: used 17.73 of 30 h (12.3 left). Reader v2 (~4 h) running -> ~8 h left after it.
-0. [PUSHED 12-16 18:12 by the gap-fill session, v1 running; harvest it, do NOT push again] necogy/ntl-own-ensemble (see priority 0a).
+0. [DONE 18:19: ran, HOLDOUT 0.7685 reproduced, submitted 59959790] necogy/ntl-own-ensemble.
 1. [STOPPED 18:12: deleted by the gap-fill session to free the GPU slot for ntl-own-ensemble; re-push after own-ensemble finishes if quota allows; code in repo tools/queued/ntl-qwen8b-layerprobe/] necogy/ntl-qwen8b-layerprobe (ready in ~/gh/kaggle/tools/queued/ntl-qwen8b-layerprobe/, push with `kaggle kernels push -p <dir>`): Qwen3-8B-base frozen probe, device_map auto over 2xT4, layers 8-28, pool 2500/label, same CV/holdout split; ~4 h. Push refused 13:35 (2 GPU sessions: reader + owner's wsdm27-dev-eval).
 2. After reader results: reader v3 = best size with maxlen 512 + 2 epochs pool (or Qwen3-8B LoRA if 4B >> 1.7B); ~6-8 h. Burns the rest.
 3. Filler if nothing better is ready in the last 24 h before reset: Santa long-anneal on a GPU machine (CPU work, uses the slot) only if longanneal s0-s3 showed gain > 0.
@@ -243,7 +243,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Submissions (per competition; read before any retry)
 - santa: 59958604 (12-16 17:39) merge of 9 public 124437 = 124437 COMPLETE (tied 10% line). 59922195 (12-15, owner merge) 124457; 59932286 (12-16 03:55) 124456; 59938665 (12-16 07:58) 124450; 59947610 (12-16 12:18) merge 124446 COMPLETE.
 - vqcc: 59958949 (12-16 17:52) 33.63905 public baseline (liuzewen123 CX-swap variant; no private gain expected) PENDING. 59750075 33.63202; 59916210 33.63890; 59941991 (owner, 12-16 09:34 JST, kozykappa repro) 33.63898.
-- ntl: 59724864 0.443; 59782532 0.453; 59916050 0.743; 59947570 (12-16 12:17, 0.744 repro) still pending at 18:09 (6 h). NTL today (UTC 12-16): 1 of 5 used.
+- ntl: 59959790 (12-16 18:19, necogy/ntl-own-ensemble v1, holdout 0.7685) PENDING. 59724864 0.443; 59782532 0.453; 59916050 0.743; 59947570 (12-16 12:17, 0.744 repro) still pending at 18:09 (6 h). NTL today (UTC 12-16): 1 of 5 used.
 - sb: 59605018 0.41066; 59645710 0.01048; 59920204 0.00927.
 
 ## Debug log
@@ -255,7 +255,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## In flight (kernels pushed but not yet harvested)
 | pushed at | comp | kernel ref | version | accel | purpose | expected outputs |
 |---|---|---|---|---|---|---|
-| 2026-12-16 18:12 | NTL | necogy/ntl-own-ensemble [gap-fill 12-16 17:40] | v1 | T4 (~10 min) | own 3-member ensemble + own grouping inference (built by the 17:34 run) | submission.parquet + log HOLDOUT ~0.7685 -> then submit |
+| 2026-12-16 18:19 | NTL | submission 59959790 (necogy/ntl-own-ensemble v1) | - | GPU rerun | own pipeline on hidden test | LB score |
 | harvested 12-16 17:35 | NTL | necogy/ntl-pool-lora-reader | v2 (v1 crashed: peft vs torchao 0.10 ImportError; patched is_torchao_available) | T4x2 (~4 h est) | GOLD PLAN step 2: LoRA seq-cls readers q17 = Qwen3-1.7B-base (3000/label pool, lr 2e-4) on GPU0, q4 = Qwen3-4B-base (1300/label, lr 1e-4) on GPU1; phase A pool-only -> eval on ALL real train (honest transfer); phase B +120 real prompts -> eval 30-prompt holdout (same split as probe) | metrics_q17/q4.json (A_alltrain/A_holdout/B_holdout bacc + _hung), *_train_logp.npy, adapters q17_A_pool, q17_B_real, q4_* |
 | 2026-12-16 12:17 | NTL | submission 59947570 (ntl-744-repro v1) | - | GPU rerun | 0.744 repro | ~0.744 (still PENDING at 13:25) |
 | 2026-12-16 17:34 | (owner) | necogy/wsdm27-replay | - | GPU | owner kernel, do not touch | - |
@@ -284,6 +284,7 @@ Kaggle free GPU ~30 h/week (resets weekly). Record each night's GPU hours here.
 ## Run log (newest first)
 | date | what ran | outcome | submitted? | public score |
 |---|---|---|---|---|
+| 2026-12-16 18:21 | LIVE owner chat (17:34 session): owner said stop wsdm27-replay; it had already finished (395/395), nothing stopped. own-ensemble commit reproduced 0.7685; submitted | NTL own pipeline submitted | NTL | pending |
 | 2026-12-16 17:40 | GAP-FILL (owner asked, live session): discussion scan 4 comps, VQCC prize rule, briefs VQCC/Santa/SB, Pools + Debug log filled, 8B probe pushed 17:36 then deleted 18:12 to free the slot for ntl-own-ensemble (pushed 18:12), reader v3 queued for after reset | infra + knowledge | no | - |
 | 2026-12-16 17:34 | WORK: harvested NTL readers; own 3-member ensemble + own grouping = holdout 0.7685 (public pipeline 0.743); inference notebook ready, push blocked (2 GPU sessions busy, retried to 18:09); Santa 124437 merged+submitted; VQCC 33.63905 submitted | big NTL gain (LB pending) | Santa, VQCC | Santa 124437 |
 | 2026-12-16 12:48 | DEEP: Santa 124446 COMPLETE (rank 502-707, 8.2%); NTL 59947570 still pending; NTL gold-plan step 1 probe done (CV 0.682 / holdout 0.672 with Hungarian; error map recorded); step 2 LoRA readers pushed (q17+q4); HF scan nothing; public scans nothing new; tools/lb_lines.py added | NTL infra + diagnostics | no | - |
