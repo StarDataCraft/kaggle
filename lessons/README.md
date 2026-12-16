@@ -1,2 +1,2 @@
 # Lessons
-One debrief per finished competition goes here as <competition>.md.
+One folder per finished competition: lessons/<competition>/ (README, problem, timeline, what-worked, what-failed, concepts/, winners, reuse). English, in depth.

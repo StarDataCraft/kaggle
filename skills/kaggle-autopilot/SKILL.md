@@ -158,7 +158,12 @@ exactly what shakes down. From deadline - 72 h:
      search method): intuition first, then an everyday analogy, then the precise statement, then where it showed up in our work.
   5. What the winners did differently (read the top solutions/discussions once they are public) and what we reuse next time.
   6. Profile impact (medal, tier progress, points) and the next project.
-  Languages (owner rule 2026-12-16 09:00): the full debrief saved in the repo (lessons/<competition>.md) is written in ENGLISH;
+  Repo write-up (owner rule 2026-12-16 09:01): go deep and long, in ENGLISH, with a folder hierarchy, no length limit:
+  lessons/<competition>/README.md (index + result), problem.md, timeline.md (every submission, score, what changed),
+  what-worked.md and what-failed.md (with evidence and ROI), concepts/<concept>.md (graduate-level explainers: intuition,
+  analogy, formal statement, math, code pointers), winners.md (top solutions analysed, gaps vs ours), reuse.md (reusable
+  tools/checklists, links into tools/ and notebooks/). Commit it all.
+  Languages (owner rule 2026-12-16 09:00): the full debrief saved in the repo (lessons/<competition>/) is written in ENGLISH;
   the message sent to the owner (SendUserMessage + push) is a Chinese BRIEF of the same content (about one screen, still
   including the graduate-level concept explained simply). Append a one-line entry to STATE 'Debriefs'.
 - Suggest to the owner (not do) a public notebook or write-up when it would add profile value.
