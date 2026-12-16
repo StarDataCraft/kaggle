@@ -23,12 +23,16 @@ pool=pd.concat(parts).sample(frac=1,random_state=SEED).reset_index(drop=True); l
 prompts=np.array(sorted(train.prompt_id.unique())); r2=np.random.default_rng(SEED); r2.shuffle(prompts); hold=set(prompts[:30])
 is_hold=train.prompt_id.isin(hold).values; pid=train.prompt_id.values; y=train.model.map(L).values
 from transformers import AutoTokenizer, AutoModelForSequenceClassification, get_cosine_schedule_with_warmup
+import peft.import_utils as _pu; _pu.is_torchao_available=lambda *a,**k: False
+try:
+    import peft.tuners.lora.torchao as _pt; _pt.is_torchao_available=lambda *a,**k: False
+except Exception as e: print('torchao patch',e)
 from peft import LoraConfig, get_peft_model
 cf=[p for p in glob.glob('/kaggle/input/**/config.json',recursive=True) if 'qwen' in p.lower() and f'/{size}-base/' in p.lower()]
 mdir=os.path.dirname(sorted(cf,key=len)[0]); log('model',mdir)
 tok=AutoTokenizer.from_pretrained(mdir); tok.padding_side='right'
 if tok.pad_token is None: tok.pad_token=tok.eos_token
-model=AutoModelForSequenceClassification.from_pretrained(mdir,num_labels=C,torch_dtype=torch.float16,device_map={'':dev})
+model=AutoModelForSequenceClassification.from_pretrained(mdir,num_labels=C,dtype=torch.float16,device_map={'':dev})
 model.config.pad_token_id=tok.pad_token_id
 if size!='0.6b':
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False}); model.enable_input_require_grads()

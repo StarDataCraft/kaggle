@@ -1,0 +1,3 @@
+{"id":"necogy/ntl-qwen8b-layerprobe","title":"ntl-qwen8b-layerprobe","code_file":"ntl-qwen8b-layerprobe.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_tpu":false,"enable_internet":false,
+"dataset_sources":["crtproduction/name-that-llm-open-pool"],"competition_sources":["name-that-llm"],"kernel_sources":[],
+"model_sources":["qwen-lm/qwen-3/Transformers/8b-base/1"],"machine_shape":"NvidiaTeslaT4"}

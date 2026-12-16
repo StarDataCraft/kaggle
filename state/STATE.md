@@ -8,7 +8,7 @@
 
 # Nightly Kaggle agent — shared state
 
-Lock: 2026-12-16 12:48 JST done (DEEP, ended 13:30)
+Lock: 2026-12-16 12:48 JST done (DEEP, ended 13:30; live owner reply handled 13:35)
 
 Account: necogy. This file is the memory between nightly runs. Read it all first; update it at the end of every run.
 Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST next day).
@@ -18,6 +18,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Project choice: improves the Kaggle profile (medals / tiers) AND has a cash prize.
 - Auto-submit is allowed when the validated score is better than our current best. Keep >=1 daily submission spare per competition. Never change the owner's final-submission selection.
 - Never spend money. Never create a second account. Credit public notebooks we build on (in description + notebook text).
+- Owner rule (2026-12-16 13:35, live reply): USE UP the GPU quota before the reset 2026-12-19 00:00 UTC (09:00 JST Sat). Every run: if a GPU slot is free (max 2, owner kernels count), push the next job from 'GPU queue'; jobs <= 9 h; refill the queue with designed experiments so it never runs dry. Report hours left each run.
 - Owner rule (2026-12-16 08:21): every competition carries status 维系 (maintained, improve until it ends and the score is out) or 已放弃 (abandoned, with reason). The 03:46 run ends with a night summary (Night summaries section, last 7).
 - Owner rule (2026-12-16 08:10): method = PLAYBOOK.md v2 (= GitHub skills/kaggle-autopilot/SKILL.md): research brief per comp, entry timing, route A/B, 3-gate harvest, CV+holdout anti-overfit, final-selection gate at T-72h/T-24h. Add 'Brief: <comp>' and 'Submissions: <comp>' sections as you work.
 - Owner rule (2026-12-16 08:40): when a competition we submitted to ends and the final score is out, send a one-time DEBRIEF: full English version saved to repo lessons/<competition>/ (deep, long, multi-file folder hierarchy: README, problem, timeline, what-worked, what-failed, concepts/, winners, reuse), Chinese brief to the owner in chat (PLAYBOOK section 12: result, problem, what moved the score, one graduate-level concept explained, winners' ideas, profile impact). Track under 'Debriefs' below.
@@ -132,7 +133,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 
 ## Pending owner actions
 - NTL step 5: owner agreed (12-16 12:35) to provide FREE-tier API keys for data generation (no paid usage). Waiting for the keys and where they are stored; until then do steps 1-4. Never print keys; never commit them.
-- SANTA: Join https://www.kaggle.com/competitions/santa-2026 (accept rules). Optional: also generalist-gaming-agent.
+- Optional: Join generalist-gaming-agent (https://www.kaggle.com/competitions/generalist-gaming-agent) if the owner wants GGA as the next project. (Santa already joined.)
+- NTL keys: owner ran necogy/gemini-key-test 12-16 ~12:47 JST (owner's kernel, not touched); tell the agent where the free-tier key is stored (Kaggle secret name) to start step 5.
 - PELE: decide whether to pursue (needs GitHub repo, free LLM key, Docker Hub login + production.cloudfront.docker.com).
 
 ## Night summaries (newest first, keep 7)
@@ -160,6 +162,12 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-15 23:35 JST: GPU used 6.61 h of 30 h, TPU 0 of 20 h, reset 2026-12-19 00:00 UTC.
 - 2026-12-15 23:10 JST: GPU used 6.27 h of 30 h (reserved 0) -> 23.7 h left; TPU used 0 of 20 h; weekly reset 2026-12-19 00:00 UTC (09:00 JST Sat).
 
+## GPU queue (push in order whenever a GPU slot is free; owner rule: spend all quota before 12-19 09:00 JST)
+- 13:35 quota: used 17.73 of 30 h (12.3 left). Reader v2 (~4 h) running -> ~8 h left after it.
+1. necogy/ntl-qwen8b-layerprobe (ready in ~/gh/kaggle/tools/queued/ntl-qwen8b-layerprobe/, push with `kaggle kernels push -p <dir>`): Qwen3-8B-base frozen probe, device_map auto over 2xT4, layers 8-28, pool 2500/label, same CV/holdout split; ~4 h. Push refused 13:35 (2 GPU sessions: reader + owner's wsdm27-dev-eval).
+2. After reader results: reader v3 = best size with maxlen 512 + 2 epochs pool (or Qwen3-8B LoRA if 4B >> 1.7B); ~6-8 h. Burns the rest.
+3. Filler if nothing better is ready in the last 24 h before reset: Santa long-anneal on a GPU machine (CPU work, uses the slot) only if longanneal s0-s3 showed gain > 0.
+
 ## Pools (verified public/own solutions per competition; PLAYBOOK §2)
 | comp | member (kernel ref @ version) | source/credit | validated score | corr vs pool | in blend? |
 |---|---|---|---|---|---|
@@ -186,6 +194,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Lessons
 - (one line each: what failed / what worked and why)
 - 2026-12-16 NTL: per-prompt one-to-one assignment (Hungarian on log-probs) adds ~+0.18 balanced acc to a weak probe (0.506 -> 0.682); pool data +0.1; holdout agrees with prompt-grouped CV within 0.03 -> our CV is trustworthy.
+- 2026-12-16 Kaggle image: peft get_peft_model raises ImportError (torchao 0.10 < 0.16); patch peft.import_utils.is_torchao_available and peft.tuners.lora.torchao.is_torchao_available to return False before get_peft_model.
 - 2026-12-16 Kaggle: loading two HF models in parallel threads fails (meta tensor copy error); load sequentially with device_map={'':dev}, then run inference threads. Max 2 concurrent GPU sessions per account (owner's kernels count too) -> push refused 'Maximum batch GPU session count of 2'.
 - 2026-12-16 VQCC: competition verifiers live at /kaggle/input/<comp>/verifiers/<task>/verify_submission_<task>.py; ROOT = parents[2] of that file (kickmix dir next to verifiers). CLI takes --salt. A CX swap of commuting gates changes the kmb hash -> different shot draw: public-salt gains from it do not transfer to private.
 - 2026-12-16 CPU sessions full (owner kernels): CPU-bound jobs can run on a GPU machine (separate session limit) when GPU quota would otherwise expire unused.
@@ -205,7 +214,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## In flight (kernels pushed but not yet harvested)
 | pushed at | comp | kernel ref | version | accel | purpose | expected outputs |
 |---|---|---|---|---|---|---|
-| 2026-12-16 13:21 | NTL | necogy/ntl-pool-lora-reader | v1 | T4x2 (~4 h est) | GOLD PLAN step 2: LoRA seq-cls readers q17 = Qwen3-1.7B-base (3000/label pool, lr 2e-4) on GPU0, q4 = Qwen3-4B-base (1300/label, lr 1e-4) on GPU1; phase A pool-only -> eval on ALL real train (honest transfer); phase B +120 real prompts -> eval 30-prompt holdout (same split as probe) | metrics_q17/q4.json (A_alltrain/A_holdout/B_holdout bacc + _hung), *_train_logp.npy, adapters q17_A_pool, q17_B_real, q4_* |
+| 2026-12-16 13:33 | NTL | necogy/ntl-pool-lora-reader | v2 (v1 crashed: peft vs torchao 0.10 ImportError; patched is_torchao_available) | T4x2 (~4 h est) | GOLD PLAN step 2: LoRA seq-cls readers q17 = Qwen3-1.7B-base (3000/label pool, lr 2e-4) on GPU0, q4 = Qwen3-4B-base (1300/label, lr 1e-4) on GPU1; phase A pool-only -> eval on ALL real train (honest transfer); phase B +120 real prompts -> eval 30-prompt holdout (same split as probe) | metrics_q17/q4.json (A_alltrain/A_holdout/B_holdout bacc + _hung), *_train_logp.npy, adapters q17_A_pool, q17_B_real, q4_* |
 | 2026-12-16 12:17 | NTL | submission 59947570 (ntl-744-repro v1) | - | GPU rerun | 0.744 repro | ~0.744 (still PENDING at 13:25) |
 | 2026-12-16 12:26 | SANTA | necogy/santa-longanneal-s0..s3 | v1 | CPU x4 | own long-anneal from alt lineages, 40000 s each | submission.csv + metrics.json (gain); merge if gain > 0 |
 
