@@ -1,6 +1,6 @@
 # Nightly Kaggle agent — shared state
 
-Lock: 2026-12-17 03:46 JST running (WORK night)
+Lock: 2026-12-17 03:46 JST done (WORK night, ~16 min, ended ~04:02)
 
 Account: necogy. This file is the memory between nightly runs. Read it all first; update it at the end of every run.
 Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST next day).
@@ -177,6 +177,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - SB n 1124: top8 0.00854, 10% 0.00898; us 0.00927 rank 249-279 (22.2%).
 
 ## Night summaries (newest first, keep 7)
+- **2026-12-17 (18:46-04:00)**: Santa 维系 124431 rank 508-675/6247 (8.1%, bronze line), merges 124436->124431, longanneal closed (0), 5 longlns running -> 07:46/10:46. NTL 维系 0.744 rank 159-634/9922 (silver edge 496; gold 0.793), own pipeline 0.411 (variable group sizes), reader v3 no gain -> wait GPU reset. VQCC 维系 33.63898 rank 431-640/5007 (bronze 500, tied), nothing submittable -> Chase task 10:39. SB 维系 low 0.00927 rank 255-288/1133, no change. PELE 维系 brief+outline, dev runs blocked (Gemini domain). GGA candidate. Squares 已放弃 (no medals). GPU 30.3/30 h (~6 h tonight incl. owner), TPU 0/20 (2 smoke tests queued). Owner to-dos: allow Gemini domain; computer awake 10:39; PELE venue. Sent by message + push ~04:00.
 
 ## Usage (Claude usage guard; see USAGE GUARD in the task prompt)
 - Schedule (JST): DEEP 12:47 (<=90 min); WORK every 3 h at 00:46, 03:46, 07:46, 10:46, 15:46, 18:46, 21:46 (<=45 min each, nights included: owner wants the night worked hard, with long multi-hour kernels launched 18:46-03:46). After a missed run (usage lock-out): one careful run, then full strength + catch up all missed work.
