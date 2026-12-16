@@ -1,0 +1,25 @@
+{
+  "id": "necogy/qcc-past-the-one-norm-kink-lb-33-6390",
+  "id_no": 152605444,
+  "title": "QCC | Past the One-Norm Kink | LB 33.6390",
+  "code_file": "qcc-past-the-one-norm-kink-lb-33-6390.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "konradbhopenottaken/qcc-light-mu-selector-dqi",
+    "ozertuu/quantum-sim-linalg-cache",
+    "aaronflouro/vqcc-33-62172-bundle"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "google-verifiable-quantum-circuit-compilation"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+  "machine_shape": "None"
+}

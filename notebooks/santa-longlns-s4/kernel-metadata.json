@@ -1,0 +1,26 @@
+{
+  "id": "necogy/santa-longlns-s4",
+  "id_no": 152614944,
+  "title": "santa-longlns-s4",
+  "code_file": "santa-longlns-s4.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "leoprovorov/santa-2026-ice-and-fire-programs"
+  ],
+  "kernel_sources": [
+    "necogy/santa-longanneal-s0",
+    "dennis6886/santa-2026-public-program-portfolio"
+  ],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "None"
+}

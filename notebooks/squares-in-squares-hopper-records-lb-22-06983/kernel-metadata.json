@@ -1,0 +1,24 @@
+{
+  "id": "necogy/squares-in-squares-hopper-records-lb-22-06983",
+  "id_no": 152610986,
+  "title": "Squares in Squares | Hopper Records | LB 22.06983",
+  "code_file": "squares-in-squares-hopper-records-lb-22-06983.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "rosswade/growing-packings-code-and-data",
+    "goodpjw2008/squares-in-squares-union-register-packings"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "squares-in-squares"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66",
+  "machine_shape": "None"
+}
