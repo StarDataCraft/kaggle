@@ -1,4 +1,4 @@
-# NTL GOLD PLAN step 2 v3 (more pool data, maxlen 384 for 1.7B) (own reader, necogy). LoRA sequence-classifier fine-tunes of Qwen3 base models,
+# NTL GOLD PLAN step 2 v3 (longer passages: 384/320 tokens, more pool data, warm start from the v2 adapters; phase A stops at 100 min so the job fits the quota) (own reader, necogy). LoRA sequence-classifier fine-tunes of Qwen3 base models,
 # phase A trained ONLY on the fidelity-weighted Open Pool v22 (crtproduction, CC BY-SA 4.0) and evaluated on ALL
 # real train passages (honest transfer measure), phase B fine-tuned on the 120 non-holdout real prompts and
 # evaluated on the fixed 30-prompt holdout (same split as necogy/ntl-qwen-layerprobe). Two configs in parallel (1 per GPU).
@@ -16,7 +16,7 @@ train=pd.read_csv(tr); labels=sorted(train.model.unique()); L={m:i for i,m in en
 pool=pd.read_parquet(glob.glob('/kaggle/input/**/ntl_open_pool.parquet',recursive=True)[0],columns=['text','model','w'])
 pool=pool[pool.model.isin(labels)&pool.text.notna()]
 key=lambda s: s.str.strip().str[:200]; pool=pool[~key(pool.text).isin(set(key(train.text)))]
-rng=np.random.default_rng(SEED+1); parts=[]
+rng=np.random.default_rng(SEED+7); parts=[]
 for m,g in pool.groupby('model'):
     w=g.w.fillna(0).clip(lower=0).values; w=w/w.sum(); n=min(per_label,len(g)); parts.append(g.iloc[rng.choice(len(g),n,replace=False,p=w)])
 pool=pd.concat(parts).sample(frac=1,random_state=SEED).reset_index(drop=True); log('pool',len(pool))
@@ -37,7 +37,10 @@ model.config.pad_token_id=tok.pad_token_id
 if size!='0.6b':
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False}); model.enable_input_require_grads()
 cfg=LoraConfig(r=16,lora_alpha=32,lora_dropout=0.05,target_modules=['q_proj','k_proj','v_proj','o_proj','gate_proj','up_proj','down_proj'],modules_to_save=['score'],task_type='SEQ_CLS')
-model=get_peft_model(model,cfg)
+prev=glob.glob(f'/kaggle/input/**/{tag}_A_pool/adapter_config.json',recursive=True)
+assert prev,'v2 adapter missing'
+from peft import PeftModel
+model=PeftModel.from_pretrained(model,os.path.dirname(prev[0]),is_trainable=True); log('warm start',prev[0])
 for n,p in model.named_parameters():
     if p.requires_grad: p.data=p.data.float()
 log('trainable',sum(p.numel() for p in model.parameters() if p.requires_grad))
@@ -58,9 +61,10 @@ def hung(lp,groups):
     return pred
 def evals(lp,mask,name):
     r={f'{name}_bacc':bacc(y[mask],lp[mask].argmax(1)),f'{name}_bacc_hung':bacc(y[mask],hung(lp[mask],pid[mask]))}; log(r); return r
-def train_on(texts,labs,epochs,lr_,save_name):
+def train_on(texts,labs,epochs,lr_,save_name,deadline=1e12):
     opt=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=lr_,weight_decay=0.01)
-    steps=math.ceil(len(texts)/(bs*accum))*epochs; sch=get_cosine_schedule_with_warmup(opt,min(100,steps//10),steps)
+    steps=math.ceil(len(texts)/(bs*accum))*epochs; warm=max(1,min(100,steps//10)); prog=[0.0]; t_start=time.time()
+    sch=torch.optim.lr_scheduler.LambdaLR(opt,lambda k: min((k+1)/warm,0.5*(1+math.cos(math.pi*min(prog[0],1.0)))+0.02))
     scaler=torch.amp.GradScaler(); model.train(); st=0; tl=0; last=time.time()
     for ep in range(epochs):
         perm=np.random.default_rng(SEED+ep).permutation(len(texts))
@@ -70,13 +74,15 @@ def train_on(texts,labs,epochs,lr_,save_name):
             scaler.scale(loss).backward(); tl+=loss.item()
             if (b//bs+1)%accum==0:
                 scaler.unscale_(opt); torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad],1.0)
-                scaler.step(opt); scaler.update(); opt.zero_grad(); sch.step(); st+=1
+                st+=1; prog[0]=max(st/steps,(time.time()-t_start)/max(deadline-(t_start-T0),1) if deadline<1e11 else 0.0)
+                scaler.step(opt); scaler.update(); opt.zero_grad(); sch.step()
                 if st%100==0: log(f'{save_name} ep{ep} step {st}/{steps} loss {tl/100:.4f}'); tl=0
                 if time.time()-last>1800: model.save_pretrained(f'{W}/{tag}_{save_name}'); last=time.time()
+                if time.time()-T0>deadline: log(f'{save_name} deadline at step {st}/{steps}, seen {(b+bs)}/{len(perm)}'); model.save_pretrained(f'{W}/{tag}_{save_name}'); return
     model.save_pretrained(f'{W}/{tag}_{save_name}')
 M={'tag':tag,'size':size,'per_label':per_label,'maxlen':maxlen,'lr':lr,'labels':labels,'holdout_prompts':sorted(hold)}
 texts_tr=list(train.text.astype(str))
-train_on(list(pool.text.astype(str)),pool.model.map(L).values,1,lr,'A_pool')
+train_on(list(pool.text.astype(str)),pool.model.map(L).values,1,lr,'A_pool',deadline=6000)
 lpA=predict(texts_tr); np.save(f'{W}/{tag}_A_train_logp.npy',lpA)
 M.update(evals(lpA,np.ones(len(y),bool),'A_alltrain')); M.update(evals(lpA,is_hold,'A_holdout')); M.update(evals(lpA,~is_hold,'A_nonhold'))
 pa=lpA.argmax(1); M['A_recall']={labels[c]:float(np.mean(pa[y==c]==c)) for c in range(C)}
@@ -89,7 +95,7 @@ M['B_recall_holdout']={labels[c]:float(np.mean(pb[is_hold&(y==c)]==c)) for c in 
 M['time_s']=time.time()-T0; json.dump(M,open(f'{W}/metrics_{tag}.json','w'),indent=1); log('DONE')
 '''
 open('/kaggle/working/worker.py','w').write(WORKER)
-jobs=[('q17',"1.7b",4000,384,8,2,2e-4),('q4',"4b",2500,256,8,2,1e-4)]
+jobs=[('q17',"1.7b",3000,384,8,2,1e-4),('q4',"4b",1800,320,8,2,7e-5)]
 ps=[]
 for g,(tag,size,n,ml,bs,acc,lr) in enumerate(jobs):
     env=dict(os.environ,CUDA_VISIBLE_DEVICES=str(g))
