@@ -32,7 +32,15 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 
 ## Priority queue (update every run)
 0. Next run (DEEP 12:47): (a) NTL prize track: design + push a GPU kernel using the ~13.9 h GPU left before 12-19 09:00 JST (expires unused otherwise): prompt-grouped OOF of a cheap member to blend with the 0.744 pipeline, or a diverse own reader; check 59947570 (0.744 repro) score. (b) Santa: necogy/santa-longanneal-s0..s3 run until ~23:30 JST; harvest at 00:46 or later, merge with tools/santa_merge.py + newest public, submit if < public frontier (own idea = long anneal from alt lineages). (c) HF scan (deep run). (d) VQCC: only if a public notebook > 33.63898 appears.
-1. NTL — wait for 0.743 score (59916050), then improve (public max still 0.743 on 12-15 22:10).
+1. NTL GOLD PLAN (owner approved 2026-12-16 12:35; execute in order, step 1 first, starting with the 12:47 DEEP run).
+   Lines 12-16 12:20 (n 9799): gold = rank 29 = 0.791; prize top10 0.813; silver (5%, rank 490) = 0.743 = us (tied edge, fragile); top1% 0.752. ~350 teams sit at 0.743-0.744; 137 >= 0.745; 43 >= 0.78.
+   Data: train 2699 = 150 prompts x 18 models (one passage per model per prompt); test ~4000 hidden. Errors concentrate in siblings (gemini-3.6/3.7/3.8-flash; gpt-5.6 terra/luna/sol; 5 Claude labels; glm-5.3 reads like Claude). External data allowed under rules 2.6 (public or reasonable cost). Open Pool v14 (crtproduction, 224k passages, 61 sources, gen_reasoning column, fidelity_by_source.csv; kimi-k3 real-like = gen_reasoning high). Other public sets: 24k Claude passages (kaanefekeles), 9,719 OpenAI responses (enaimaan), 18-model corpus (olegzholobov), reconstructed train prompts (pjmathematician). Thread 750462: early Qwen layers carry author signal.
+   Step 1 (this week, use the GPU left before 12-19 09:00 JST): honest validation = 5-fold prompt-grouped CV on real train + fixed independent holdout of ~30 prompts (never tuned on). Cheap member: frozen Qwen early/mid-layer mean-pooled embeddings + logistic regression trained on (filtered pool + train folds), evaluated on real passages only. Output: balanced acc, per-class recall, 18x18 confusion, per-sibling-pair loss -> metrics.json. Decide where the points are.
+   Step 2: own reader: LoRA fine-tune of a mid-size LLM (or DeBERTa-scale baseline first) on Open Pool filtered/weighted by fidelity + real train upweighted; hierarchical family -> sibling heads, sibling specialists for the worst pairs. Checkpoint hourly (9 h sessions).
+   Step 3: test structure: per-prompt one-to-one assignment (Hungarian on log-probs; check how the public prompt_dp/paired code already does it) + one round of test pseudo-label self-training; validate by simulating on CV folds first.
+   Step 4: blend own member(s) with the 0.744 pipeline only when CV + holdout show gain; every submission carries our own change (owner half/half rule); public LB = third signal only.
+   Step 5: free data generation (owner WILLING to provide free-tier API keys, 12-16 12:35): see Pending owner actions; generate on reconstructed train prompts with settings matching real data (kimi reasoning on); free tiers only, never pay.
+   Also: check score of 59947570 (0.744 repro).
 2. SANTA-2026 (new, needs owner Join) — CPU-only, top-10% line 124459 = public best; plan below.
 3. VQCC — 33.63890 confirmed, rank 321/4898 inside top 10%; maintenance only (no public notebook above 33.63890 on 12-15 22:10).
 4. Smart Buildings — Community comp: NO medals; only prize = top 8 (<=0.00854). Low priority, CPU only.
@@ -111,6 +119,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-15 scan: White Circle HALO post-training competition ($200-400k) ENDED 12-10 (many writeup spaces). OpenADMET blind challenges (openbind-blind-challenge-1, alchemistry-2027-challenge, phare, cyp): prize unconfirmed, chemistry QSAR, profile value moderate; watch. nvidia/PhysicalAI-AV-OOD-Reasoning-Challenge-2026 and AV-Causal-Scenario-Retrieval: prize unknown, heavy compute. geniac-prize physical-AI (robotics, not feasible). No HF candidate beats Santa/GGA now.
 
 ## Pending owner actions
+- NTL step 5: owner agreed (12-16 12:35) to provide FREE-tier API keys for data generation (no paid usage). Waiting for the keys and where they are stored; until then do steps 1-4. Never print keys; never commit them.
 - SANTA: Join https://www.kaggle.com/competitions/santa-2026 (accept rules). Optional: also generalist-gaming-agent.
 - PELE: decide whether to pursue (needs GitHub repo, free LLM key, Docker Hub login + production.cloudfront.docker.com).
 
