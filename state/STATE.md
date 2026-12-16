@@ -32,7 +32,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - New competition entry needs the owner to click "accept rules" on the website: ask them, don't wait idle.
 
 ## Priority queue (update every run)
-0. Next runs: (a) NTL **TOP PRIORITY**: push necogy/ntl-own-ensemble to GPU as soon as a slot is free (files: repo tools/queued/ntl-own-ensemble/ and memory dataset ntl-own-ensemble.py + ntl-own-ensemble.kernel-metadata.json -> copy both into one dir, rename json to kernel-metadata.json, `kaggle kernels push -p <dir>`; ~10 GPU-min). When COMPLETE: check log 'HOLDOUT' reproduces ensemble ~0.7685, then `kaggle competitions submit name-that-llm -k necogy/ntl-own-ensemble -v <ver> -f submission.parquet -m "own pipeline: Qwen3 LoRA readers + frozen probe + own prompt grouping + assignment; Open Pool by crtproduction (CC BY-SA 4.0)"`. (b) harvest ntl-qwen8b-layerprobe (does adding an 8B probe to the ensemble raise holdout > 0.7685?). (c) Santa: harvest santa-longanneal-s0..s3 after ~23:30 JST, merge (tools/santa_merge.py) + newest public, submit if < 124446. (d) reader v3 (GPU queue #2) only with quota left after (a). (e) Then blend our members into the public 0.744 pipeline.
+0. Next runs: (a) NTL **TOP PRIORITY**: [PUSHED 18:12 by the gap-fill session; harvest + submit, do not push again] push necogy/ntl-own-ensemble to GPU as soon as a slot is free (files: repo tools/queued/ntl-own-ensemble/ and memory dataset ntl-own-ensemble.py + ntl-own-ensemble.kernel-metadata.json -> copy both into one dir, rename json to kernel-metadata.json, `kaggle kernels push -p <dir>`; ~10 GPU-min). When COMPLETE: check log 'HOLDOUT' reproduces ensemble ~0.7685, then `kaggle competitions submit name-that-llm -k necogy/ntl-own-ensemble -v <ver> -f submission.parquet -m "own pipeline: Qwen3 LoRA readers + frozen probe + own prompt grouping + assignment; Open Pool by crtproduction (CC BY-SA 4.0)"`. (b) harvest ntl-qwen8b-layerprobe (does adding an 8B probe to the ensemble raise holdout > 0.7685?). (c) Santa: harvest santa-longanneal-s0..s3 after ~23:30 JST, merge (tools/santa_merge.py) + newest public, submit if < 124446. (d) reader v3 (GPU queue #2) only with quota left after (a). (e) Then blend our members into the public 0.744 pipeline.
 1. NTL GOLD PLAN (owner approved 2026-12-16 12:35; execute in order, step 1 first, starting with the 12:47 DEEP run).
    Lines 12-16 12:20 (n 9799): gold = rank 29 = 0.791; prize top10 0.813; silver (5%, rank 490) = 0.743 = us (tied edge, fragile); top1% 0.752. ~350 teams sit at 0.743-0.744; 137 >= 0.745; 43 >= 0.78.
    Data: train 2699 = 150 prompts x 18 models (one passage per model per prompt); test ~4000 hidden. Errors concentrate in siblings (gemini-3.6/3.7/3.8-flash; gpt-5.6 terra/luna/sol; 5 Claude labels; glm-5.3 reads like Claude). External data allowed under rules 2.6 (public or reasonable cost). Open Pool v14 (crtproduction, 224k passages, 61 sources, gen_reasoning column, fidelity_by_source.csv; kimi-k3 real-like = gen_reasoning high). Other public sets: 24k Claude passages (kaanefekeles), 9,719 OpenAI responses (enaimaan), 18-model corpus (olegzholobov), reconstructed train prompts (pjmathematician). Thread 750462: early Qwen layers carry author signal.
@@ -43,6 +43,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
    Step 5: free data generation (owner WILLING to provide free-tier API keys, 12-16 12:35): see Pending owner actions; generate on reconstructed train prompts with settings matching real data (kimi reasoning on); free tiers only, never pay.
    Also: check score of 59947570 (0.744 repro).
    STEP 1 DONE 12-16 13:20 (necogy/ntl-qwen-layerprobe v2, 0.33 GPU-h): frozen Qwen3-4B-base mean-pool probe, best = layers 8+20+24 concat + pool(1200/label) + wd 1e-2: CV bacc 0.506, with per-prompt Hungarian 0.682; HOLDOUT 0.474 / 0.672 (CV honest: holdout within 0.01-0.03). Pool adds +0.09-0.11 raw bacc; multi-layer +0.03-0.05; Hungarian +0.17-0.18 (test structure is worth more than any single feature). Worst recall: glm-5.3 0.23, glm-5.3-flash 0.23, kimi-k3 0.33, fable 0.34, gemini-3.7 0.35. Top confusions: gemini-3.7/3.8-flash 90, gpt sol/terra 47, fable/glm-5.3-flash 46, gemini-3.6/3.7 41, fable/glm-5.3 41, luna/sol 34, glm/glm-flash 33. Outputs (emb_train/pool.npy, oof_logp.npy) reusable on CPU.
+   STEP 2 v2 DONE 12-16 ~17:00 [gap-fill 12-16 17:40] (necogy/ntl-pool-lora-reader v2, ~3.6 GPU-h): LoRA seq-cls readers. q17 Qwen3-1.7B (pool 3000/label, maxlen 256): pool-only on ALL real train 0.534 raw / 0.692 hung (holdout 0.651 hung); +120 real prompts -> HOLDOUT 0.531 / 0.698 hung. q4 Qwen3-4B (1300/label): pool-only 0.489 / 0.643; +real -> HOLDOUT 0.517 / 0.696. => fine-tuned 1.7B beats frozen 4B probe (holdout 0.698 vs 0.672); more pool data matters more than model size. Next: v3 (queued) = 1.7B 4000/label maxlen 384 + 4B 2500/label; then ensemble probe+readers on the holdout.
+   WARNING (topic 768433, HALX2158): own LoRA members that improved OOF all LOWERED the public LB on 0.683-0.730 public bases (17 subs); OOF agreed only on removals. => for step 4 do not trust OOF for ADDING members to the public pipeline; plan a small number of LB probes (1/day, keep spare) and prefer route (i) own end-to-end pipeline validated on CV+holdout.
    OPEN PROBLEM for step 4: blending an own member with the public 0.744 pipeline cannot be validated with OOF (public readers are trained on all train; its rehearsal mode on train is leaky). Options: (i) own full pipeline (readers + prompt grouping + DP) validated end-to-end on CV, (ii) override only rows where the public pipeline is unsure and our member is confident, validated on simulated test from the pool, (iii) public LB as weak signal. Decide after step 2.
 2. SANTA-2026 (new, needs owner Join) — CPU-only, top-10% line 124459 = public best; plan below.
 3. VQCC — 33.63890 confirmed, rank 321/4898 inside top 10%; maintenance only (no public notebook above 33.63890 on 12-15 22:10).
@@ -172,9 +174,10 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-15 23:10 JST: GPU used 6.27 h of 30 h (reserved 0) -> 23.7 h left; TPU used 0 of 20 h; weekly reset 2026-12-19 00:00 UTC (09:00 JST Sat).
 
 ## GPU queue (push in order whenever a GPU slot is free; owner rule: spend all quota before 12-19 09:00 JST)
+- 17:40 quota [gap-fill 12-16 17:40]: used 22.31 of 30 h (7.7 left), owner's notebookda5dcb1d56 holds one slot; ntl-own-ensemble (~10 min) the other from 18:12; then re-push 8B probe (~4 h) to use the rest. Next job after the 12-19 09:00 JST reset: necogy/ntl-pool-lora-reader-v3 (ready in ~/gh/kaggle/tools/queued/ntl-pool-lora-reader-v3/: 1.7B 4000/label maxlen 384 + 4B 2500/label, ~7 h).
 - 13:35 quota: used 17.73 of 30 h (12.3 left). Reader v2 (~4 h) running -> ~8 h left after it.
-0. (first) necogy/ntl-own-ensemble (see priority 0a).
-1. [RUNNING since 17:35] necogy/ntl-qwen8b-layerprobe (ready in ~/gh/kaggle/tools/queued/ntl-qwen8b-layerprobe/, push with `kaggle kernels push -p <dir>`): Qwen3-8B-base frozen probe, device_map auto over 2xT4, layers 8-28, pool 2500/label, same CV/holdout split; ~4 h. Push refused 13:35 (2 GPU sessions: reader + owner's wsdm27-dev-eval).
+0. [PUSHED 12-16 18:12 by the gap-fill session, v1 running; harvest it, do NOT push again] necogy/ntl-own-ensemble (see priority 0a).
+1. [STOPPED 18:12: deleted by the gap-fill session to free the GPU slot for ntl-own-ensemble; re-push after own-ensemble finishes if quota allows; code in repo tools/queued/ntl-qwen8b-layerprobe/] necogy/ntl-qwen8b-layerprobe (ready in ~/gh/kaggle/tools/queued/ntl-qwen8b-layerprobe/, push with `kaggle kernels push -p <dir>`): Qwen3-8B-base frozen probe, device_map auto over 2xT4, layers 8-28, pool 2500/label, same CV/holdout split; ~4 h. Push refused 13:35 (2 GPU sessions: reader + owner's wsdm27-dev-eval).
 2. After reader results: reader v3 = best size with maxlen 512 + 2 epochs pool (or Qwen3-8B LoRA if 4B >> 1.7B); ~6-8 h. Burns the rest.
 3. Filler if nothing better is ready in the last 24 h before reset: Santa long-anneal on a GPU machine (CPU work, uses the slot) only if longanneal s0-s3 showed gain > 0.
 
@@ -187,6 +190,12 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Pools (verified public/own solutions per competition; PLAYBOOK §2)
 | comp | member (kernel ref @ version) | source/credit | validated score | corr vs pool | in blend? |
 |---|---|---|---|---|---|
+| ntl | necogy/ntl-743-repro v1 | lightningv08 chain | public 0.743 (59916050) | - | base (submitted) |
+| ntl | necogy/ntl-744-repro v1 | aikhmelnytskyy (+cl6 LoRA) | 59947570 pending | - | base candidate |
+| vqcc | owner submission 59941991 (kozykappa 33.63898 repro) | kozykappa, Apache-2.0 | public 33.63898 | - | current best |
+| vqcc | goodpjw2008 past-the-one-norm-kink archive | goodpjw2008 | 3-salt PASS, public 33.63898 | same circuits as best | final-selection candidate |
+| santa | merged.csv 124446 (11 public notebooks + owner anneal) | boruikang, goodpjw2008, ... | replay-verified 124446 | identical frontier | current best (59947610) |
+| sb | necogy/sb-round2-v9-repro v1 | vitorhugobarbedo V9 | public 0.00927 | - | current best |
 | ntl | ntl-pool-lora-reader@v2 q17_B | own (Open Pool: crtproduction) | holdout 0.698 | - | yes (own ensemble) |
 | ntl | ntl-pool-lora-reader@v2 q4_B | own | holdout 0.696 | - | yes |
 | ntl | ntl-qwen-layerprobe@v2 probe | own | holdout 0.672 | - | yes; 3-member = 0.7685 |
@@ -194,6 +203,8 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Seen notebooks (checked once; PLAYBOOK §2)
 | comp | ref @ version | claimed | verdict (accepted / rejected: reason) | date |
 |---|---|---|---|---|
+| vqcc | varianceofx/vqcc-positive-spectrum-refit, dennis6886/qcc-verified-circuit-refit-lab, jinusun/vqcc-lb-33-63898-slack-step-kink-audit | <= 33.63898 | rejected: no claim above our 33.63898 | 12-16 17:40 |
+| ntl | discussions 768433 (own LoRA members hurt LB), 766210 (CV-LB gap 0.02-0.08 typical; family grouping cause), 768555 (stylometry: claude/glm share punctuation profile; fable recall 0.09) | - | read; lessons recorded | 12-16 17:40 |
 | santa | 9 notebooks @ 124437 (boruikang, goodpjw2008 x2, helloromiro, lijiancheng123, omralinovtllama, ozertuu, sefacicek46 hyperwalk, viktorbarbarich) | 124437 | replay-valid, merged = 124437, submitted | 12-16 17:39 |
 | vqcc | liuzewen123/qcc-frontier-33-63905-fork-areebbb-v24 | 33.63905 | CX-swap seed variant; submitted as baseline only | 12-16 17:52 |
 | santa | 11 notebooks @ 124446 (boruikang, goodpjw2008 x2 files, ozertuu, sefacicek46 hyperwalk, jinusun, leoprovorov, lijiancheng123 rebuilding-0248-0413, viktorbarbarich 3b1b, farshidamira opprime, dennis6886); sefacicek46 beam-dict had no csv output | 124446 | all replay-valid, identical frontier; merged = 124446 | 12-16 12:18 |
@@ -206,6 +217,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## ROI ledger (PLAYBOOK §1)
 | date | comp | idea | agent min | GPU/TPU h | score delta (validated) | verdict |
 |---|---|---|---|---|---|---|
+| 12-16 | NTL | step 2 LoRA readers v2 (q17 + q4, pool-trained) | 20 | ~3.6 | holdout 0.672 -> 0.698 hung (+0.026 vs probe) | open: scale data (v3) |
 | 12-16 | NTL | step 2 LoRA readers q17+q4, ensembled with probe + own grouping | 15 | 3.5 | holdout 0.672 -> 0.7685 (LB pending) | big win: submit own pipeline |
 | 12-16 | NTL | step 1 layer probe (Qwen3-4B frozen, pool+train, grouped CV) | 25 | 0.35 | diagnostic: CV 0.682 hung / holdout 0.672 (below public 0.743) | open: infra + error map; not a submission member yet |
 | 12-16 | SANTA | public merge refresh 124456->124450 | 5 | 0 | -6 instr (LB) | baseline only |
@@ -216,6 +228,9 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Lessons
 - 2026-12-16 ops: the owner (or owner-side chat) pushes GPU kernels too; push short high-value GPU jobs (submission notebooks) BEFORE queuing long experiments.
 - (one line each: what failed / what worked and why)
+- 2026-12-16 NTL [gap-fill 12-16 17:40]: LoRA fine-tune of Qwen3-1.7B on 54k pool passages (1 epoch, 3.2 h T4) + 2 epochs on real -> holdout 0.698 with Hungarian; 4B with 23k passages 0.696: data volume > model size at this budget.
+- 2026-12-16 VQCC [gap-fill 12-16 17:40]: host rule (topic 768065) - public .kmx/.kmb reuse counts for medals only, not prizes.
+- 2026-12-16 process [gap-fill 12-16 17:40]: the deep-run checklist missed the DISCUSSION scan, briefs for VQCC/Santa/SB, Pools and Debug log tables; the owner asked for gap-filling. Every deep run must tick: notebooks AND discussions per comp, Brief per comp, Pools, Debug log.
 - 2026-12-16 NTL: diverse members beat bigger ones: LoRA reader + frozen probe (0.70 / 0.67 alone) = 0.756-0.769 together. Always save per-passage log-probs from every model kernel so ensembles can be tested on CPU.
 - 2026-12-16 NTL: per-prompt one-to-one assignment (Hungarian on log-probs) adds ~+0.18 balanced acc to a weak probe (0.506 -> 0.682); pool data +0.1; holdout agrees with prompt-grouped CV within 0.03 -> our CV is trustworthy.
 - 2026-12-16 Kaggle image: peft get_peft_model raises ImportError (torchao 0.10 < 0.16); patch peft.import_utils.is_torchao_available and peft.tuners.lora.torchao.is_torchao_available to return False before get_peft_model.
@@ -234,13 +249,15 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Debug log
 | date | comp | submission/kernel | failure class | patch | result |
 |---|---|---|---|---|---|
+| 12-16 12:50 | NTL | ntl-qwen-layerprobe v1 | notebook state: HF from_pretrained in 2 threads -> meta tensor copy error | load models sequentially with device_map={'':dev} | v2 COMPLETE |
+| 12-16 13:21 | NTL | ntl-pool-lora-reader v1 | package: peft vs torchao 0.10 ImportError in get_peft_model | patch is_torchao_available -> False | v2 COMPLETE (3.5 h) |
 
 ## In flight (kernels pushed but not yet harvested)
 | pushed at | comp | kernel ref | version | accel | purpose | expected outputs |
 |---|---|---|---|---|---|---|
+| 2026-12-16 18:12 | NTL | necogy/ntl-own-ensemble [gap-fill 12-16 17:40] | v1 | T4 (~10 min) | own 3-member ensemble + own grouping inference (built by the 17:34 run) | submission.parquet + log HOLDOUT ~0.7685 -> then submit |
 | harvested 12-16 17:35 | NTL | necogy/ntl-pool-lora-reader | v2 (v1 crashed: peft vs torchao 0.10 ImportError; patched is_torchao_available) | T4x2 (~4 h est) | GOLD PLAN step 2: LoRA seq-cls readers q17 = Qwen3-1.7B-base (3000/label pool, lr 2e-4) on GPU0, q4 = Qwen3-4B-base (1300/label, lr 1e-4) on GPU1; phase A pool-only -> eval on ALL real train (honest transfer); phase B +120 real prompts -> eval 30-prompt holdout (same split as probe) | metrics_q17/q4.json (A_alltrain/A_holdout/B_holdout bacc + _hung), *_train_logp.npy, adapters q17_A_pool, q17_B_real, q4_* |
 | 2026-12-16 12:17 | NTL | submission 59947570 (ntl-744-repro v1) | - | GPU rerun | 0.744 repro | ~0.744 (still PENDING at 13:25) |
-| 2026-12-16 17:35 | NTL | necogy/ntl-qwen8b-layerprobe (NOT pushed by the 17:34 run: owner or owner-side chat pushed the queued job) | v1 | GPU | 8B frozen probe | metrics.json, oof_logp.npy, holdout_logp.npy |
 | 2026-12-16 17:34 | (owner) | necogy/wsdm27-replay | - | GPU | owner kernel, do not touch | - |
 | 2026-12-16 12:26 | SANTA | necogy/santa-longanneal-s0..s3 | v1 | CPU x4 | own long-anneal from alt lineages, 40000 s each | submission.csv + metrics.json (gain); merge if gain > 0 |
 
@@ -267,6 +284,7 @@ Kaggle free GPU ~30 h/week (resets weekly). Record each night's GPU hours here.
 ## Run log (newest first)
 | date | what ran | outcome | submitted? | public score |
 |---|---|---|---|---|
+| 2026-12-16 17:40 | GAP-FILL (owner asked, live session): discussion scan 4 comps, VQCC prize rule, briefs VQCC/Santa/SB, Pools + Debug log filled, 8B probe pushed 17:36 then deleted 18:12 to free the slot for ntl-own-ensemble (pushed 18:12), reader v3 queued for after reset | infra + knowledge | no | - |
 | 2026-12-16 17:34 | WORK: harvested NTL readers; own 3-member ensemble + own grouping = holdout 0.7685 (public pipeline 0.743); inference notebook ready, push blocked (2 GPU sessions busy, retried to 18:09); Santa 124437 merged+submitted; VQCC 33.63905 submitted | big NTL gain (LB pending) | Santa, VQCC | Santa 124437 |
 | 2026-12-16 12:48 | DEEP: Santa 124446 COMPLETE (rank 502-707, 8.2%); NTL 59947570 still pending; NTL gold-plan step 1 probe done (CV 0.682 / holdout 0.672 with Hungarian; error map recorded); step 2 LoRA readers pushed (q17+q4); HF scan nothing; public scans nothing new; tools/lb_lines.py added | NTL infra + diagnostics | no | - |
 | 2026-12-16 12:14 | WORK (late 10:46 slot): harvested VQCC salt audit (all PASS, no gain), NTL 744 repro COMPLETE -> submitted 59947570; owner santa-anneal = 0 gain; Santa public 124446 merged+submitted; launched 4 CPU santa-longanneal kernels (own idea) | NTL+Santa submitted | NTL, Santa | pending |
@@ -298,3 +316,19 @@ Increment when a night brings no validated improvement; reset on improvement. At
 
 ## Debriefs
 (none yet; one entry per finished competition: name, date sent)
+
+## Brief: google-verifiable-quantum-circuit-compilation (VQCC) [gap-fill 12-16 17:40]
+- File comp, 3 tasks (invsqrt, DQI, FeMoCo chemistry), geometric mean of cost_ref/cost, verifiers re-seeded from submission hash + secret salt (private-salt risk). Deadline 2027-01-20.
+- Lines 12-16: 5% 33.63932, 10% 33.6389; us 33.63898 (5.4%). Huge plateau at 33.63x; top 36.40 = undisclosed research.
+- PRIZE RULE (host, topic 768065): cash prizes need an Apache-2.0 generator that programmatically emits every submitted .kmx/.kmb; reusing public pre-compiled files is allowed for leaderboard/medals but NOT for prizes. => our VQCC entries (public archives) are medal-only; VQCC stays MEDAL track, no prize claim.
+- Route A only (re-track public frontier cheaply, salt-audit before submitting); owner 12-15: no original research unless a real path appears.
+## Brief: santa-2026 [gap-fill 12-16 17:40]
+- File comp, 1000 puzzles, program length on 48 registers (lower better); deadline 2027-01-28; Featured $50k, medals.
+- Lines 12-16: 5% 124426, 10% 124446 (= us, tied block straddles the line), top 119800 (private lineages). Public frontier = one shared file (all public notebooks identical).
+- Route: A (public merge, replay-verified) + own long anneal from alternative lineages (tools/santa_longanneal.py); topic 766739 'engines dry up on the polished frontier' agrees short runs are useless. Teams of top-500 recruit openly (topics 768098, 768116) - merging teams is an owner decision, never ours.
+## Brief: neurips-2026-smart-buildings (SB) [gap-fill 12-16 17:40]
+- Code comp, Policy.get_action in simulator, 30 hidden scenarios, lower better; deadline 2027-01-15; COMMUNITY (no medals), prize top 8 only (<=0.00854). Paper track separate.
+- Us 0.00927 (21.8%); prize line far. Open questions in topics 768155 (occupancy in hidden scenarios), 767300 (ASHP billing cap 'free heat' bug: hosts may patch the simulator -> re-check our policy after any fix), 768428 (LB shows latest vs best).
+- Route: A only when CPU is idle; lowest priority.
+
+

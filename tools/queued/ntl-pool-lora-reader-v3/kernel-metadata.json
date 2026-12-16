@@ -1,0 +1,3 @@
+{"id":"necogy/ntl-pool-lora-reader-v3","title":"ntl-pool-lora-reader-v3","code_file":"ntl-pool-lora-reader-v3.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_tpu":false,"enable_internet":false,
+"dataset_sources":["crtproduction/name-that-llm-open-pool"],"competition_sources":["name-that-llm"],"kernel_sources":[],
+"model_sources":["qwen-lm/qwen-3/Transformers/1.7b-base/1","qwen-lm/qwen-3/Transformers/4b-base/1"],"machine_shape":"NvidiaTeslaT4"}
