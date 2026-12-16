@@ -31,7 +31,7 @@ STATE.md holds the facts. When they disagree: owner's latest words > this file >
   competition: status 维系/已放弃, best score vs medal line, what changed, what runs next; pushed to the owner.
 - Final-score debrief (owner rule 2026-12-16): when a competition we submitted to has ended and the final score/rank is out
   (check `kaggle competitions leaderboard`/submissions for private-LB results; the first run after the end does this),
-  send the owner a Chinese debrief once (section 12) and mark it done in STATE ("Debriefs").
+  send the owner a Chinese brief (full English version to the repo) once (section 12) and mark it done in STATE ("Debriefs").
 - No slacking: work lost to a usage lock-out is recorded under "Missed runs" and made up afterwards.
 - Compute must run continuously, nights included (long checkpointed kernels; section 3).
 
@@ -158,8 +158,9 @@ exactly what shakes down. From deadline - 72 h:
      search method): intuition first, then an everyday analogy, then the precise statement, then where it showed up in our work.
   5. What the winners did differently (read the top solutions/discussions once they are public) and what we reuse next time.
   6. Profile impact (medal, tier progress, points) and the next project.
-  Keep it about one screen to two screens; send it with SendUserMessage + push, append to STATE 'Debriefs', and put the full
-  text in the repo under lessons/<competition>.md.
+  Languages (owner rule 2026-12-16 09:00): the full debrief saved in the repo (lessons/<competition>.md) is written in ENGLISH;
+  the message sent to the owner (SendUserMessage + push) is a Chinese BRIEF of the same content (about one screen, still
+  including the graduate-level concept explained simply). Append a one-line entry to STATE 'Debriefs'.
 - Suggest to the owner (not do) a public notebook or write-up when it would add profile value.
 
 ## 13. Reuse
