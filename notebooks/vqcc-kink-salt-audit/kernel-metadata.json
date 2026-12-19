@@ -13,7 +13,7 @@
   "dataset_sources": [],
   "kernel_sources": [
     "necogy/vqcc-quadratic-flag-repro",
-    "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390"
+    "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6437"
   ],
   "competition_sources": [
     "google-verifiable-quantum-circuit-compilation"

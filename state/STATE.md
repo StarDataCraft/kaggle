@@ -1,6 +1,6 @@
 # Nightly Kaggle agent — shared state
 
-Lock: 2026-12-17 17:33 JST done (WORK, ~10 min)
+Lock: 2026-12-19 13:25 JST done (DEEP: Santa 124221 submitted+scored, VQCC 33.64372 repro submitted, NTL 0.758 fork submitted, GGA baseline re-pushed)
 
 Account: necogy. This file is the memory between nightly runs. Read it all first; update it at the end of every run.
 Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST next day).
@@ -30,15 +30,22 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - New competition entry needs the owner to click "accept rules" on the website: ask them, don't wait idle.
 
 ## Priority queue (update every run)
+[12-19 DEEP 12:47] NEXT (WORK 17:33): (1) harvest ntl 60092384 (fork of vkmxoa 0758, scoring rerun ~4.5 h, free of weekly quota); if scored > 0.744 keep; if 0.752+ NTL silver. If it fails, try necogy/ntl-0757-deb5 (pulled in ~/work/ntl in the DEEP run; regenerate with prepare like 0758: pull, add credit cell, id necogy/ntl-0757-deb5, push when a GPU slot is free). (2) vqcc 60092078 (kozykappa 33.64372) pending: if < 33.64318 fall back to goodpjw2008 qcc-past-the-one-norm-kink-lb-33-6437 (gm 33.643514, official verifiers). (3) gga-base-0429 v1 pushed 13:2x (RTX Pro 6000; QUEUED); when COMPLETE submit it (-k necogy/gga-base-0429 -v 1, credit ozertuu). (4) Santa: re-merge public at every run; frontier 124221 (we submitted, COMPLETE).
+[12-19 02:21 NIGHT] PROJECT CHOICE = SANTA (public merge refresh, CPU only). Reason: the only project where tonight has a verified, cheap gain. Our 124322 (60042061) fell to rank 1167/6537 (17.9%), below the 10% bronze line 124314 (rank 654). Newest public outputs (sefacicek46 hyperwalk 124314, goodpjw2008 deep-rebuild 124314, dennis6886 124314, farshidamira 124314, boruikang 124315) replay-verified: merge = 124314, submitted 60072340 (COMPLETE 124314, new best). Santa 维系 -> 进攻 (medal lost + concrete cheap path; recorded). Checked and NOT chosen: VQCC (33.64372 claims fail their own logs: GM 33.592; no verified path), NTL (public claims 0.752-0.754 are GPU-only, GPU exhausted to 09:00 JST), GGA (GPU-only, baseline stays queued for DEEP 12:47), SB (no medal, no path).
+NEXT (DEEP 12:47 after reset): (a) Santa: when 60072340 is scored, re-merge newest public outputs at every DEEP run and at T-24h; (b) NTL: reproduce the best 0.752-0.754 claim (csvyyds ntl-754-kozy-27b-w220-fork or vkmxoa ntl-0754-kozykappa-repro) only if its logs show a holdout; (c) GGA baseline gga-base-0429 (unchanged).
 [12-17 17:33 run] Only 进攻 project = GGA. Older queue items (0v..6) are obsolete and removed.
 1. SAT 12-19 DEEP 12:47 (after the 09:00 JST GPU reset): GGA baseline. `bash ~/gh/kaggle/tools/queued/gga-base/prepare.sh <dir>` then `kaggle kernels push -p <dir>` (necogy/gga-base-0429, private, RTX Pro 6000, commit run skips the model so it is short); when COMPLETE submit it (kaggle competitions submit generalist-gaming-agent -k necogy/gga-base-0429 -v 1, find the output file name; credit ozertuu). Then write 'Brief: GGA' (discussions, variance, GPU cost of one local eval) and design the first own change (scripted-solver / start-step / timing idea) with a way to validate it. Do not touch the owner's gga-agent-0-429.
-2. Fri 12-18 08:33: harvest sb-tune-h25c (done ~18:30 JST 12-17): accept only if holdout_rel < -0.3% and wins >= 60% -> submission notebook = sb-round2-v9-repro + metrics['best'] constants, submit with credit (vitorhugobarbedo, danielwuu). Then SB stays 维系, no further experiments.
+2. [DONE 12-18 08:33: no trial accepted, SB closed] harvest sb-tune-h25c (done ~18:30 JST 12-17): accept only if holdout_rel < -0.3% and wins >= 60% -> submission notebook = sb-round2-v9-repro + metrics['best'] constants, submit with credit (vitorhugobarbedo, danielwuu). Then SB stays 维系, no further experiments.
 3. Sat 12-19 08:33: nothing to launch (before reset); submissions only if something validated.
 4. NEW-PROJECT scan (DEEP): only GGA qualified on 12-17 (no astronomy with cash; petfinder-ai-fur-good = hackathon needing a public notebook + live website, no medals; nfl-big-data-bowl-2027 = analytics, no medals).
 
 ## Project modes (进攻 / 维系 / 已放弃; owner PLATEAU rule of 12-17)
+- [12-19 12:47 DEEP review] Modes now: GGA 进攻, SANTA 进攻 (public merge only), NTL 维系 -> 进攻 (bronze lost: 0.744 rank 1126/10316 vs 10% line 1031; concrete cheap path = fork of public vkmxoa 0.757/0.758 pipeline, scoring reruns do not use weekly quota), VQCC 维系 (bronze lost: 33.64318 rank 738 vs 10% line 33.64372; hold task = public repro submitted: kozykappa 33.64372), SB 维系, PELE/squares 已放弃. 3 进攻 projects = limit; no new project taken (Novartis breast cancer Featured $50k, deadline 2027-03-18, 1445 teams, not entered = candidate for the next free slot; no astronomy candidate with cash on Kaggle or HF).
 - [12-17 17:33] GGA = 进攻 (NEW project; it was only a "candidate", never worked). Research $50k, deadline 03-01, 2921 teams. Reason: a reproducible public agent claims 0.429 vs 5% 0.409 / 1% 0.434 / 10% 0.397 = silver zone; code-comp reruns are free of weekly quota; only open cash+medal candidate.
 - [12-17 17:33] NTL = 维系. Reason: no validated public gain from own work (reader v3 grouped gain 0; own pipeline LB 0.411; blending own members into the public pipeline cannot be validated offline); gold gap 0.05 not closable with free quota; silver held at the tie (0.744 = 5% line). Hold: reproduce any strictly better public notebook; final selection at T-72h/T-24h (deadline 01-14).
+- [12-19 02:21] SANTA = 进攻 (returned from 维系). Reason: bronze lost (124322 rank 1167/6537 vs 10% line 124314); public merge at 124314 replay-verified = cheap CPU path. Own annealing / value-set LNS stay CLOSED (Lessons).
+- [12-19 02:21] NTL = 维系 (unchanged). Silver (5% line 0.747) lost; bronze tie 0.744 holds (rank 891/10252). Public claims 0.752-0.754 unverified: GPU reproduction after reset only.
+- [12-19 02:21] VQCC = 维系 (unchanged). Bronze lost by 0.00028 (33.64318 rank 635/5168 vs 10% line 33.64346). Claimed 33.64372 NOT validated (own logs GM 33.592). No cheap verified path yet.
 - [12-17 17:33] SANTA = 维系. Reason: own search gives 0 (triwalk anneal 1072 runs + value-set LNS 5 x 11 h); gains only from public merges. Hold: public merge at DEEP runs.
 - [12-17 17:33] VQCC = 维系. Reason: own micro-search not loadable (needs a loader compiler); huge tied plateau; the VQCC hold task covers the public frontier.
 - [12-17 17:33] SB = 维系. Reason: Community (no medals), top-8 prize needs about -8% vs our 0.00927. Only harvest the running sb-tune-h25c.
@@ -54,6 +61,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - LB 2026-12-16 07:50: n 4936, top 36.40105, r10 34.776, 1% 33.890, 5% 33.63911, 10% 33.6389 (= us, edge), 20% 33.6329; we rank 358-503 (7.3%). 33.63898 would be rank ~255. goodpjw2008 33.6390 archive = chemistry refit (deterministic, error 0.01999999996) + varianceofx invsqrt eea0b104 + DQI e24f98be with CX swap (ecf0e293, same circuit, different hash-seeded draw: no private gain). Its default-salt score 33.639053, public 33.63898.
 - LB 12-16 12:55: n 4949, top 36.40105, r10 34.834, 1% 33.906, 5% 33.63932, 10% 33.6389, 20% 33.633; us 33.63898 rank 267-454 (5.4%).
 - 2026-12-16 12:20: owner submitted kozykappa 33.63898 repro himself (59941991, 09:34 JST) = our best 33.63898, rank ~267/4949 (5.4%). Our 3-salt audit of goodpjw2008 33.6390 archive: dqi cand PASS x3 (value_errors 0/1/2), invsqrt cand PASS x3 (scores ~= base), chemistry PASS -> robust; not submitted (public ties 33.63898, no validated gain). Keep as final-selection candidate. LB 12:20: 1% 33.90256, 5% 33.63931, 10% 33.6389.
+- 2026-12-19 02:21 NIGHT: LB n 5168: 5% 33.64913, 10% 33.64346, 20% 33.63898; us 33.64318 rank 635 (12.3%, bronze lost by 0.00028). Claims 33.64372 (mizeroluckygall, areebbb, youichwada; 184 MB zips) rejected: their own verification logs give local portfolio GM 33.592; chemistry gain vs ours ~1e-6 relative only. Not submitted.
 - Our best (old): 33.63890 public (2026-12-15, submission 59916210 COMPLETE, repro of Kaliden V4 quadratic flag). Rank 321/4898 (tied block) = inside top 10% (line 33.63554). Earlier 33.63202.
 - Owner 2026-12-15 22:02: if we cannot really optimise beyond the public frontier, switch to another competition. => VQCC: only re-track the public frontier cheaply (fork + verify + submit when it beats us); no original research.
 - LB 2026-12-16 03:50: n 4923, top 36.40105, r10 34.763, 1% 33.867, 5% 33.639, 10% 33.63855, 20% 33.6328; we rank 427 (8.7%). New public: 33.63898 kink refine (kozykappa, mizeroluckygall), goodpjw2008 33.6390 past-the-one-norm-kink.
@@ -68,6 +76,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Deadline: 2027-01-13 UTC. Prize: top 10 x $5k. Featured (medals).
 - Type: CODE competition — notebook writes submission.parquet; internet OFF; <=9h CPU/GPU; ~4000 hidden test passages. 5/day. Metric: balanced accuracy, 18 classes; test prompts unseen in train (group by prompt_id for CV).
 - LB 12-16 12:55: n 9802, top 0.842, r10 0.813, 1% 0.752, 5% 0.743, 10% 0.738, 20% 0.730; us 0.743 rank 228-582 (2.3%).
+- 2026-12-19 02:21 NIGHT: LB n 10252: 1% 0.756, 5% 0.747 (silver line), 10% 0.744 (bronze line); us 0.744 rank 891 (tie, bronze holds, silver lost). New public claims 12-18: csvyyds ntl-754-kozy-27b-w220-fork (0.754), vkmxoa ntl-0754-kozykappa-repro, sosyuki 0754 NF4, zehaozhao v49 clmfast752 (0.752), mizeroluckygall louder-27b 0.752 stack. Unverified; GPU only.
 - Our best: 0.743 public (59916050, 0.743 fork, 2026-12-15). LB 2026-12-16 07:50: n 9772, top 0.842, r10 0.813, 1% 0.752, 5% 0.741, 10% 0.737, 20% 0.730; we rank 152-443 (1.6%, silver zone).
 - 2026-12-16 12:17: submitted 59947570 = necogy/ntl-744-repro v1 (pending). LB 12:20: n 9799, 1% 0.752, 5% 0.743, 10% 0.738; us 0.743 rank ~221 (2.3%).
 - Public 0.744: aikhmelnytskyy/0-744-qwen27b-kimi-paired-atlas-tiebreak-lora24-cl (= 0.743 + Llama-3.2-3B cl6 reader 5 folds + rehearsal mode). Forked as necogy/ntl-744-repro v1 (pushed 08:00, commit running).
@@ -100,11 +109,13 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-16 07:58: public frontier moved to 124450 (boruikang live-intel, goodpjw2008, ozertuu, sefacicek46, jinusun, dennis6886, leoprovorov x2 all identical 124450). Merged + replay-verified = 124450, submitted 59938665 = 124450 COMPLETE. LB 07:50: n 6115, top 119800, r10 122401, 1% 123770, 5% 124432, 10% 124450 (tied line), 20% 124462. Need own annealing below 124450 to be safely inside 10%.
 - 2026-12-16 12:18: public frontier 124446 (11 public notebooks, identical). Merged + replay-verified 124446 submitted (pending). Owner's santa-anneal-s0..s3 (60 s triwalk runs, 44 core-h) = 0 gain. Launched necogy/santa-longanneal-s0..s3 (own: 600 s whole-program anneal runs with pu0 schedules, 40% from best / 60% from alternative public lineages <= best+4; 11.1 h CPU, ends ~23:30 JST). LB 12:20: 5% 124427, 10% 124446, 20% 124461; we tie the 10% line (rank ~491, 8.0%).
 - LB 12-16 12:55: n 6138, top 119800, r10 122400, 1% 123751, 5% 124426, 10% 124446, 20% 124460; us 124446 rank 502-707 (8.2%, tied block straddles the 10% line at rank 613).
+- 2026-12-19 02:21 NIGHT: public frontier 124314 (sefacicek46 hyperwalk, goodpjw2008 deep-rebuild, dennis6886, farshidamira; boruikang 124315). Merged + replay-verified = 124314, submitted 60072340 (COMPLETE 124314, scored 02:27 JST). LB before: top 119490, 5% 124273, 10% 124314, 20% 124327; we were 124322 rank 1167/6537. cosmorin 124,272 family: logs only, no csv -> not usable.
 - Our best: 124446 (59947610 COMPLETE) / 124450 public (59938665, 12-16). Earlier 124456, 124457 (submission 59922195, 2026-12-15 22:59 JST, made by the owner in another chat: merge of public programs, local referee replay). Top-10% line was 124459.
 - Build notes (23:35 LIGHT run): source dataset goodpjw2008/santa-2026-dag-lns-programs has triwalk.cpp (CLI --time --seed --T --cap --rb --deep --cycles; stdin = encoded programs), tri_driver.py, driver.py, our_programs.csv (1000 rows, id,program JSON list), anneal_by_size.csv (17.9k triwalk runs -> only 8 shorter: low yield on converged frontier). BUT the dataset's pfmt.py is only the shard tool: load_puzzles/replay/encode/parse_results/ROOT are missing, so tri_driver.py will not run as is. Needed: write our own pfmt (puzzles.csv loader, exact referee replay, encode format read from triwalk.cpp main/input parser) then a CPU kernel (4 cores, ~11 h, writes best.csv + progress json every 30 min). Own idea for the submission: our multi-seed annealing + per-puzzle merge with the owner's 124457 file (ask owner where it is / rebuild by merging public programs).
 - Plan after Join: (1) fork the 124,459 notebook privately, replay-verify, submit (= line). (2) CPU notebooks (4 cores x 12 h, several in parallel) running triwalk on all puzzles with different seeds, merge shortest valid per puzzle, submit when total < public best. (3) Consider a GPU deep-rebuild run within the budget. Credit goodpjw2008 + sources.
 
 ### generalist-gaming-agent (GGA, candidate)
+- 2026-12-19 02:21: LB n 3048: top 0.588, 1% 0.436, 5% 0.410, 10% 0.398. No own submission. Public claims 0.429 (ozertuu, yummyummy repro 12-18). GPU-only; waits for reset and DEEP 12:47.
 - Research, $50k, deadline 2027-03-01, 2750 teams. LB 12-15: top 0.588; rank10 0.453; top1% 0.433; top5% 0.408; top10% 0.396; top20% 0.381.
 - Public: ozertuu/gga-agent-0-429 (Qwen3.8-Flash-Next 125B MoE via SGLang, browser games, large score variance 0.33-0.41). GPU-heavy, every submission costs GPU quota. Second priority after Santa.
 
@@ -134,11 +145,13 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-15 scan: White Circle HALO post-training competition ($200-400k) ENDED 12-10 (many writeup spaces). OpenADMET blind challenges (openbind-blind-challenge-1, alchemistry-2027-challenge, phare, cyp): prize unconfirmed, chemistry QSAR, profile value moderate; watch. nvidia/PhysicalAI-AV-OOD-Reasoning-Challenge-2026 and AV-Causal-Scenario-Retrieval: prize unknown, heavy compute. geniac-prize physical-AI (robotics, not feasible). No HF candidate beats Santa/GGA now.
 
 ## Pending owner actions
+- (none new 12-19 DEEP)
 - (12-17 17:33) GGA is already joined; nothing to accept. PELE dropped by the agent (see Project modes).
 - (12-17 03:46, updated 12-17) Keep the computer awake at 17:45 JST on odd days for the VQCC Chase (Chrome) task: we sit on the bronze line and that task owns the public frontier.
 
 ## LB snapshot 2026-12-17 17:40 JST
 - GGA n 2921: top 0.588, r10 0.465, 1% 0.434, 5% 0.409, 10% 0.397, 20% 0.382; no submission yet.
+- (12-18 13:15) SANTA n 6430: top 119533, 1% 123573, 5% 124294, 10% 124323; us 124322 rank ~487 (7.6%). VQCC best 33.64318.
 - SANTA n 6324: top 119639, 1% 123691, 5% 124388, 10% 124427 (= us after 60002411, rank 562-731, line 632); was 15.7% before the merge.
 - NTL n 10024: top 0.842, r10 0.816, 1% 0.754, 5% 0.744, 10% 0.743; us 0.744 rank 185-930 (1.8%).
 - VQCC n 5049: top 36.41418, 5% 33.64147, 10% 33.639; us 33.639 rank 323-555 (6.4%).
@@ -158,6 +171,9 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - SB n 1129: top8 0.00854, 10% 0.00897; us 0.00927 rank 252-283 (22.3%).
 
 ## Night summaries (newest first, keep 7)
+- 2026-12-19 08:33 WORK: SANTA 进攻 124314 (60072340 COMPLETE, 10% line tie; re-merge at DEEP 12:47). GGA 进攻: no submission, baseline launches at DEEP 12:47 after the 09:00 GPU reset. NTL 维系 0.744 (bronze tie holds; silver lost). VQCC 维系 33.64318 (bronze lost by 0.00028). SB 维系 0.00927. PELE/squares 已放弃. GPU 30.28/30 h (reset 09:00 JST), TPU 0.02/20 h (v5e smoke test OK: jax+torch_xla work; no TPU-ready job). Owner to-dos: none.
+- 2026-12-19 02:21 NIGHT: SANTA 维系 -> 进攻 (bronze lost at 124322, rank 1167/6537; newest public merge 124314 replay-verified, submitted 60072340, COMPLETE 124314 = new best). NTL 维系: silver (0.747) lost, bronze tie at 0.744 holds; public claims 0.752-0.754 unverified (GPU after reset). VQCC 维系: bronze lost by 0.00028 (33.64318 rank 635/5168); claimed 33.64372 rejected (own logs GM 33.592). SB 维系 0.00927 rank 308/1220 (no medal). GGA 进攻: no submission, GPU only, baseline still in DEEP 12:47. GPU 30.28/30 h (exhausted to 09:00 JST), TPU smoke tests still QUEUED. Owner to-dos: none new.
+- 2026-12-18 08:33: GGA 进攻 (baseline queued for Sat 12-19 12:47 after GPU reset; no submission yet; 5% line 0.409). NTL 维系 0.744 (silver edge). Santa 维系 124427 (refreshed later to 124322 at 13:13 catch-up). VQCC 维系 33.63900 (now 33.64318 via 60034412). SB 维系 0.00927, sb-tune-h25c finished with 0 accepted change. PELE/squares 已放弃. GPU 30.28/30 h (exhausted), TPU 0/20 (smoke tests QUEUED >28 h, no job launched). Owner to-dos: none new (VQCC Chase computer-awake note still stands on odd days).
 - 2026-12-17 ~08:50 JST: schedule moved to 08:33/17:33; 3-hourly sprint and nightly deep tasks deleted; owner rules of 12-17 (incl. astronomy priority and join permission) written to Standing rules.
 - **2026-12-17 (18:46-04:00)**: Santa 维系 124431 rank 508-675/6247 (8.1%, bronze line), merges 124436->124431, longanneal closed (0), 5 longlns running -> 07:46/10:46. NTL 维系 0.744 rank 159-634/9922 (silver edge 496; gold 0.793), own pipeline 0.411 (variable group sizes), reader v3 no gain -> wait GPU reset. VQCC 维系 33.63898 rank 431-640/5007 (bronze 500, tied), nothing submittable -> Chase task 10:39. SB 维系 low 0.00927 rank 255-288/1133, no change. PELE 维系 brief+outline, dev runs blocked (Gemini domain). GGA candidate. Squares 已放弃 (no medals). GPU 30.3/30 h (~6 h tonight incl. owner), TPU 0/20 (2 smoke tests queued). Owner to-dos: allow Gemini domain; computer awake 10:39; PELE venue. Sent by message + push ~04:00.
 
@@ -167,6 +183,13 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Missed runs (to catch up; empty = none):
   - (none; 00:46 miss caught up by 07:46)
 - Run starts (last 10, newest first):
+  - 2026-12-19 12:47 DEEP
+  - 2026-12-19 08:33 WORK
+  - 2026-12-19 02:21 NIGHT (extra)
+  - 2026-12-18 17:34 WORK
+  - 2026-12-18 13:20 WORK catch-up (owner-requested Santa refresh + VQCC record)
+  - 2026-12-18 13:12 WORK (off-slot firing; 17:33 slot still expected)
+  - 2026-12-18 08:33 WORK
   - 2026-12-17 17:33 WORK
   - 2026-12-17 07:46 WORK
   - 2026-12-17 03:46 WORK (night)
@@ -179,6 +202,12 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
   - 2026-12-16 07:46 WORK (full strength, last before 09:00 reset)
 
 ## Quota (live from https://www.kaggle.com/api/v1/kernels/quota — refresh every run, see PLAYBOOK §1)
+- 2026-12-19 12:50 JST: GPU_left 26.4 h (used 3.62/30), TPU_left 20 h, hours_to_reset 164 (Sat 12-26 09:00 JST). Committed: gga-base commit (short) + NTL reruns (free). Uncommitted ~26 h GPU / 20 h TPU NOT launched: both GPU slots busy (owner wsdm27-dev-eval + our GGA/NTL), and no ROI-positive long job exists (own NTL readers closed, GGA own change not designed, Santa own search closed, TPU queue never starts). Design a GGA own change / NTL variant next WORK run and launch when slots free.
+- 2026-12-19 08:35 JST: GPU_left 0 h (used 30.28/30; resets in 0.4 h at 09:00 JST), TPU_left ~20 h (used 65 s), hours_to_reset 0.4; committed: GPU 0, TPU 0 (tpu-smoketest-v6 still QUEUED); uncommitted: GPU 30 h after 09:00 (DEEP 12:47 launches GGA baseline + fills), TPU 20 h NOT launched (no TPU-ready job; see Infra notes). Next week reset Sat 12-26 09:00 JST.
+- 2026-12-19 02:21 JST: GPU used 109022 s = 30.28 of 30 h (exhausted; reset 2026-12-19 00:00 UTC = 09:00 JST), reserved 0. TPU 0 of 20 h used, smoke tests (v5e, v6e) still QUEUED. CPU: nothing running from this run. No GPU push tonight.
+- 2026-12-18 17:36 JST: GPU_left 0 h (used 30.28/30), TPU_left 20 h, hours_to_reset 15.4, committed: GPU 0, TPU 0 (both smoke tests still QUEUED >46 h/>38 h), uncommitted TPU 20 h not launched (TPU queue has never started a job; no TPU-ready job). Nothing finished, no submission waiting (santa 60042061 / vqcc 60034412 scored). COST exit.
+- 2026-12-18 13:14 JST: GPU_left 0 h (used 30.28/30), TPU_left 20 h, hours_to_reset 19.8, committed: GPU 0, TPU 0 (both smoke tests still QUEUED); uncommitted TPU 20 h not launched (no TPU-ready job). CPU 5 free. Nothing in flight finished.
+- 2026-12-18 08:35 JST: GPU_left 0 h (used 30.28/30, exhausted to 12-19 09:00 JST), TPU_left 20 h, hours_to_reset 24.4, committed: GPU 0, TPU ~0.1 h (smoke tests v5e/v6e still QUEUED >38 h/>28 h); uncommitted TPU 20 h NOT launched (no TPU-ready job; TPU queue has never started a job). CPU: nothing running (5 free).
 - 2026-12-17 17:35 JST: GPU_left 0 h (used 30.28/30), TPU_left 20 h, hours_to_reset 39.5, committed: GPU 0, TPU ~0.1 h (two env smoke tests, v5e QUEUED >23 h, v6e >13 h); uncommitted TPU 20 h NOT launched: no TPU-ready job (env never confirmed, TPU queue has not started a single job). CPU: sb-tune-h25c only. No CPU refill (no 进攻 CPU work).
 - 2026-12-17 07:47 JST: GPU 30.3/30 h (exhausted to 12-19 09:00 JST). TPU 0/20 (v5e and v6e smoke tests both still QUEUED). CPU 5/5: santa-longlns-s1..s4 + sb-tune-h25c.
 - 2026-12-17 03:47 JST: GPU 30.3 of 30 h (exhausted to 12-19 09:00 JST). TPU 0/20; tpu-smoketest (V5E8) QUEUED >9 h; pushed tpu-smoketest-v6 (TpuV6E8) 03:50, QUEUED. CPU 5/5 longlns.
@@ -211,6 +240,7 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - Caveat to confirm by LB: Open Pool might contain generations on train-like prompts (would inflate holdout). Passages max 1900 chars; readers truncate at 256 tokens (512 worth testing). Phase A was 1 epoch = underfit (loss still falling).
 
 ## Pools (verified public/own solutions per competition; PLAYBOOK §2)
+- 12-19 02:21: santa best = 124314 merge (60072340, COMPLETE 124314; from public hyperwalk 124314, cross-checked dennis6886/goodpjw2008/farshidamira).
 - 12-17 03:48: santa best = 124431 merge (59978820).
 - 12-16 23:45: santa best = 124434 merge (59970525).
 - 12-16 22:45: ntl best = ntl-744-repro v1 public 0.744 (59947570). santa best = 124436 merge (59968239).
@@ -229,6 +259,14 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## Seen notebooks (checked once; PLAYBOOK §2)
 | comp | ref @ version | claimed | verdict (accepted / rejected: reason) | date |
 |---|---|---|---|---|
+| santa | 12-19 DEEP: ozertuu open-frontier, sefacicek46 hyperwalk + beam-dict (no csv), boruikang, goodpjw2008 gap-guided, dennis6886, jinusun, prvsiyan, katsudonchan, viktorbarbarich, hazard1919 (cosmorin 124,221 spam = no csv) | 124221 | replay-valid, identical frontier, merged = 124221, submitted 60092057 | 12-19 |
+| vqcc | 12-19 DEEP: kozykappa vqcc-33-64372-lb-deep-chemistry-refit (official dfthcsos verify PASS, projection 33.64372), goodpjw2008 one-norm-kink 33.6437 (receipt gm 33.643514, official verifiers default salt, 0 failed shots) | 33.64372 | ACCEPTED (reverses 12-19 02:21 rejection: LB 10% line itself = 33.64372, many teams there); submitted kozykappa 60092078, goodpjw2008 kept as fallback | 12-19 |
+| ntl | 12-19 DEEP: vkmxoa ntl-0758-bias-only (0.758), ntl-0757-deb5 (0.757), bigbag1983 ntl-0754-divfix/sink15, kagglebbgg clm50 (0.754); all forks of paysis 27B NF4 + lightningv08 pipeline with small coefficient tweaks | 0.754-0.758 | 0758 forked (60092384); 0757 pulled, not pushed (no slot; near-duplicate); tweaks are public-LB tuned, so private risk | 12-19 |
+| santa | 12-19 02:21: sefacicek46 hyperwalk-pollard-rho 124,314 (csv), goodpjw2008 deep-rebuild 124,314 (2 csv), dennis6886 portfolio 124,314, farshidamira opprime 124,314, boruikang live-intel 124,315, sefacicek46 beam-dict (log only; own assert says expected 124,481) | 124314 | replay-valid; merged = 124314 (all 1000 from hyperwalk); submitted 60072340 | 12-19 02:21 |
+| santa | 12-19 02:21: cosmorin 124-272 family (~20 notebooks, 12-18 13:3x), yummyummy 124295 repro, ghazarosbarseghyan91 verified-merge (no output), jakiduy 124,795 | 124272 | rejected: cosmorin = logs only, no csv (unverifiable); jakiduy worse | 12-19 02:21 |
+| vqcc | 12-19 02:21: mizeroluckygall two-window-dqi-fast, areebbb hidden-costs, youichwada two-window-dqi-coset (all 33.64372) | 33.64372 | REJECTED: own verification logs give local GM 33.592 (youichwada 33.592177, areebbb 33.592184); chemistry gain ~1e-6 relative, far below the +0.00054 needed | 12-19 02:21 |
+| ntl | 12-19 02:21 scan: csvyyds ntl-754-kozy-27b-w220-fork, vkmxoa ntl-0754-kozykappa-repro, sosyuki 0754 NF4, zehaozhao v49 clmfast752, huanansu zh752 x9, mizeroluckygall louder-27b, paysis 0.743 | 0.752-0.754 | UNVERIFIED (titles only; GPU reproduction needed; not fetched tonight) | 12-19 02:21 |
+| gga | 12-19 02:21 scan: yummyummy 0.429 repro, piloli flexv34 forks, goodpjw2008 0.414, orel1986 0.401 | 0.429 | not run (GPU only); DEEP queue | 12-19 02:21 |
 | santa | 12-17 07:47: 18 public csvs (boruikang 124-431, alexchilton, ghazarosbarseghyan91 verified-merge, raunakdey07, leoprovorov engine-race, prvsiyan, proamari, goodpjw2008 x2, ozertuu x2, dennis6886, sefacicek46, viktorbarbarich, jinusun 124438) | 124431 | all replay-valid, merged = 124431 (= ours), no submit | 12-17 |
 | ntl | davidalejandrojorge frontier-plus (0.733), zehaozhao v36-nexact18, banany338 743/744 explained, kirilltym which-vote, lbjyang verbatim | <= 0.744 | rejected: nothing above ours; public tweaks to GLM/Kimi/ATLAS weights give 0 to -0.005 | 12-17 |
 | santa | 12-17 03:47 outputs: alexchilton allocator, avazaku, boruikang (124432), dennis6886, farshidamira, goodpjw2008 x2, kalidenaiarys, leoprovorov, omralinovtllama, ozertuu, sefacicek46 hyperwalk, viktorbarbarich | 124431 | all replay-valid, merged = 124431, submitted | 12-17 |
@@ -254,6 +292,9 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## ROI ledger (PLAYBOOK §1)
 | date | comp | idea | agent min | GPU/TPU h | score delta (validated) | verdict |
 |---|---|---|---|---|---|---|
+| 12-19 | SANTA | public merge refresh 124322->124314 (6 newest public outputs, replay-verified) | 25 | 0 | -8 instr (bronze line regained at tie, pending LB) | baseline; medal track |
+| 12-19 | VQCC | verify 33.64372 claims from their own logs | 10 | 0 | 0 (claim fails own GM 33.592) | rejected, no submission |
+| 12-18 | SB | paired param search on H25c constants (sb-tune-h25c, harvested) | 4 | 0 (CPU ~10 h) | 0: no trial accepted (best={}; best trials rel +0.1..+0.9% on tune set, wins<=3/11, none with holdout gain) | CLOSED: SB stays 维系, no submission |
 | 12-17 | SANTA | value-set LNS s1-s4 (4 x 11 h CPU) | 3 | 0 (CPU) | 0 | CLOSED: LNS gives 0; Santa = public merge only |
 | 12-17 | SANTA | public merge refresh 124431->124427 | 5 | 0 | -4 instr (rank 15.7% -> ~9-12%) | hold |
 | 12-17 | SANTA | own value-set LNS s0 (657 min CPU, 1000 puzzles) | 3 | 0 (CPU) | 0 | s1..s4 pending; likely closed |
@@ -276,6 +317,11 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 | 12-16 | SANTA | public merge refresh 124450->124446 | 4 | 0 | -4 instr | baseline only |
 
 ## Lessons
+- 2026-12-19 VQCC: my 02:21 rejection of the 33.64372 claims was WRONG: logs showing a local GM of 33.592 are another metric/setup, not the LB. Cross-check a claim with the LB lines first (10% line was exactly 33.64372 = many real teams) and with the author's official-verifier PASS lines; submit (5/day, cheap) rather than reject on a log number.
+- 2026-12-19 ops: GPU session limit 2 includes QUEUED kernels and the owner's; a long-queued RTX Pro 6000 job (GGA) blocked a T4 NTL push; delete the queued one (kaggle kernels delete -y <own ref>), push the quick one, re-push after.
+- 2026-12-19 VQCC: a title claim whose author's own verification log gives a lower gm (33.592 vs 33.644) is not a frontier. Read the author's local GM first (cheap gate before any salt test).
+- 2026-12-19 Santa: the public frontier moved 124322 -> 124314 in about 13 h (6 new outputs, 12-18 13:15 -> 12-19 02:21). A merge check at every run keeps us near the 10% line. Notebook titles with a 124,xxx claim but no csv output are unusable (cosmorin 124,272).
+- 2026-12-19 NTL: public claims of 0.752-0.754 appeared 12-18 (csvyyds, vkmxoa, sosyuki, zehaozhao, mizeroluckygall). Verify before any fork.- 2026-12-18 SB: H25c constants are already at a local optimum on paired tune scenarios (all single-constant moves worse or tie); policy-level change (not constants) would be needed; SB = 维系, no more experiments.
 - 2026-12-17 17:33: value-set LNS s0..s4 = 0 gain (closed). The public Santa frontier moves a few instructions every half day, so a held score drops below the 10% line quickly: merge at each DEEP run and at T-24h.
 - 2026-12-17: kaggle CLI 2.2.5 `competitions pages <c> list` fails; use ApiListCompetitionPagesRequest via KaggleApi.build_kaggle_client().
 - 2026-12-17 SB: the official simulator runs locally after pip install gin-config holidays pytz numba gymnasium plotly (~16 s per simulated day per core); paired same-scenario comparisons are cheap to set up (tools/sb_tune/). Smoke-test heavy kernels locally before pushing.
@@ -303,6 +349,10 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 - 2026-12-16 Santa: all public 124456 outputs are the same frontier; a public merge gives no edge, only own annealing (owner's santa-anneal kernels) can beat the line. Tool: tools/santa_merge.py (referee replay + per-puzzle min).
 
 ## Submissions (per competition; read before any retry)
+- 12-19 DEEP: santa 60092057 merge of 10 public 124221 outputs, replay-verified, COMPLETE 124221 (10% line 124263 -> inside). vqcc 60092078 kozykappa 33.64372 zip (PENDING; 1 of 5 used UTC 12-19). ntl 60092384 = necogy/ntl-0758-bias-only v1 (PENDING; 1 used of 5).
+- santa: 60072340 (12-19 02:23 JST, NIGHT) merge of public 124314 outputs, replay-verified 1000/1000, COMPLETE 124314 = NEW BEST (supersedes 60042061 at 124322; 10% line tie). Credits: sefacicek46 (hyperwalk source of all 1000), goodpjw2008, dennis6886, farshidamira, boruikang (checked, not better).
+- santa: 60042061 (12-18 13:13 JST, catch-up) merge of 15 public outputs, replay-verified, COMPLETE 124322 = NEW BEST (rank ~487/6430 = 7.6%; LB: top 119533, 1% 123573, 5% 124294, 10% 124323). Credits akibshaikh07 (999 puzzles), goodpjw2008, boruikang etc. cosmorin 124295 notebooks have no csv output (log only). Used 1 of 100 daily.
+- vqcc: 60033263 and 60034412 (12-18 09:06 / 09:27 JST, made by a session/owner outside this run: avazaku repro of Syed Asad Ali / Atakan Aldemir V27 + kozykappa refit chemistry) both COMPLETE 33.64318 = NEW BEST vqcc (recorded 12-18 13:15; no VQCC submission from this run).
 - santa: 60002411 (12-17 17:38 JST) merge of public 124427, replay-verified, COMPLETE 124427 = best.
 - vqcc: 59984660 (12-17 08:36 JST, other session: goodpjw2008 one-norm-kink V25) COMPLETE 33.63900 = best.
 - 12-17 07:46: no submission (Santa public merge = 124431 = ours; NTL public max 0.744 and GPU quota exhausted so no new commit; nothing validated elsewhere). NTL used 3 of 5 on UTC 12-16.
@@ -326,12 +376,13 @@ Times: Asia/Tokyo unless marked UTC. Kaggle deadlines are 23:59 UTC (= 08:59 JST
 ## In flight (kernels pushed but not yet harvested)
 | pushed at | comp | kernel ref | version | accel | purpose | expected outputs |
 |---|---|---|---|---|---|---|
+| 2026-12-19 13:2x | GGA | necogy/gga-base-0429 | 1 | RTX Pro 6000 | baseline fork of ozertuu 0.429 (first push 12:5x deleted at 13:0x to free a slot for NTL, re-pushed) | commit then submit -k |
+| 2026-12-19 13:1x | NTL | necogy/ntl-0758-bias-only | 1 | T4x2 | fork of vkmxoa 0.758; COMPLETE commit, submission 60092384 PENDING (scoring rerun) | score |
 | 2026-12-17 03:50 | all | necogy/tpu-smoketest-v6 | 1 | TpuV6E8 | env check jax/torch_xla on v6e | tpu_smoketest.json |
-| 2026-12-16 18:16 | all | necogy/tpu-smoketest | 1 | TpuV5E8 | same, v5e (queued >9 h) | tpu_smoketest.json |
-| 2026-12-17 07:58 | SB | necogy/sb-tune-h25c | 1 | CPU, <= ~10.5 h | own paired coordinate-descent on H25c constants (11-ish tune / 12 holdout scenarios, 14-day episodes) | metrics.json |
 
 ## Infra notes
-- 12-17 11:40: Gemini API reachable from sessions (supersedes the older 'blocked by proxy' notes). Kaggle API returned 429 for 25+ min around 10:07-10:30 JST; space out calls.
+- 2026-12-19 08:35 TPU v5e-8 smoke test (necogy/tpu-smoketest) COMPLETED after ~2.3 days in queue (ran ~65 s): jax 0.11.0 sees 8 TPU devices (v5litepod-8), 175.6 TFLOPS matmul per device; torch_xla 2.8.0 gives xla:0; flax 0.12.8, optax 0.2.9, transformers 5.12.1, torch 2.8.0+cpu (CPU torch, TPU only via torch_xla). Queue wait is days, so any TPU job must be a self-contained jax/torch_xla kernel pushed with --accelerator TpuV5E8 and a 6-9 h checkpointed design; launch only if a TPU-fit job exists (candidate: NTL reader LoRA in jax/flax if NTL goes back to 进攻; GGA needs GPU SGLang, Santa is CPU).
+- 2026-12-19: `gh repo clone StarDataCraft/kaggle` fails (GraphQL 403). Use plain `git clone --depth 1 https://github.com/StarDataCraft/kaggle.git ~/gh/kaggle` (works).- 12-17 11:40: Gemini API reachable from sessions (supersedes the older 'blocked by proxy' notes). Kaggle API returned 429 for 25+ min around 10:07-10:30 JST; space out calls.
 - 2026-12-17 03:50: unattended web-fetch of ple-bench.com and arxiv.org was refused (permission prompt unanswered). Gemini API still refused by the proxy; docker/uv present. VQCC titles showed up incidentally in the 03:46 listing (incl. mizeroluckygall 33.63900 one-norm-kink, run 12-16 23:12 JST): nothing opened, left to the Chase task.
 - 2026-12-17: scheduled sessions: 2 cores / 8 GB; generativelanguage.googleapis.com and api.groq.com are blocked by the session network policy (proxy 403) -> Gemini-based generation / PELE dev runs must run inside Kaggle notebooks (internet on) with the private secrets dataset, or the owner allows the domain.
 - 2026-12-15 23:38: www.kaggleusercontent.com is now ALLOWED: `kaggle kernels output <ref>` works (logs + output files, tested on necogy/sb-round2-v9-repro). Use kernel outputs for metrics, verification and harvest gate 1; older notes saying outputs are unreadable are obsolete.
@@ -356,6 +407,12 @@ Kaggle free GPU ~30 h/week (resets weekly). Record each night's GPU hours here.
 ## Run log (newest first)
 | date | what ran | outcome | submitted? | public score |
 |---|---|---|---|---|
+| 2026-12-19 12:47 | DEEP (~35 min): Santa merge 124221 submitted (COMPLETE); VQCC kozykappa 33.64372 submitted; NTL vkmxoa 0758 forked + submitted; GGA baseline pushed (re-pushed after slot clash); HF/Kaggle scan: no astronomy cash comp, Novartis breast cancer ($50k, 03-18) logged as next candidate | submissions pending | Santa, VQCC, NTL | Santa 124221, NTL 0.744 (0758 pending), VQCC 33.64318 (33.64372 pending), SB 0.00927 |
+| 2026-12-19 08:33 | WORK (~5 min): TPU v5e smoke test harvested (jax+torch_xla OK); Santa 60072340 scored 124314; GPU exhausted until 09:00 JST; nothing launched/submitted | infra | no | Santa 124314, NTL 0.744, VQCC 33.64318, SB 0.00927 |
+| 2026-12-19 02:21 | NIGHT (lock 02:21): project choice SANTA; 6 public outputs merged = 124314 (replay-verified), submitted 60072340 (COMPLETE 124314); VQCC 33.64372 claims checked and rejected; NTL/GGA claim scan (no GPU; quota exhausted until 09:00 JST) | Santa 124314 | Santa | Santa 124314, NTL 0.744, VQCC 33.64318, SB 0.00927 |
+| 2026-12-18 13:25 | CATCH-UP WORK (owner request): Santa merge of 15 public outputs = 124322 (was 124427), submitted 60042061 COMPLETE 124322, rank ~487/6430 (7.6%, inside 10% line 124323); VQCC new best 33.64318 recorded (60033263, 60034412) | Santa -105 | Santa | Santa 124322, NTL 0.744, VQCC 33.64318, SB 0.00927 |
+| 2026-12-18 13:12 | WORK (~3 min, off-slot): only TPU smoke tests in flight (still QUEUED), GPU exhausted to 12-19 09:00, no submission waiting; nothing to harvest/submit/launch | no change | no | Santa 124427, NTL 0.744, VQCC 33.63900, SB 0.00927 |
+| 2026-12-18 08:33 | WORK (~5 min): sb-tune-h25c harvested = no accepted trial (closed); GPU exhausted to 12-19 09:00 JST, TPU queue still dead; nothing launched or submitted; GGA baseline stays queued for Sat DEEP 12:47 | no change | no | Santa 124427, NTL 0.744, VQCC 33.63900, SB 0.00927 |
 | 2026-12-17 17:33 | WORK (~9 min): longlns s1-s4 = 0 gain; Santa merge 124427 submitted; modes set (GGA 进攻; NTL/Santa/VQCC/SB 维系; PELE 已放弃); GGA baseline script queued for Sat DEEP; sb-tune still running | Santa 124427 | Santa | Santa 124427, NTL 0.744, VQCC 33.63900, SB 0.00927 |
 | 2026-12-17 07:46 | WORK: longlns s0 = 0 gain; Santa frontier still 124431; NTL scan nothing >0.744; SB tuning kernel built, smoke-tested locally, pushed | SB experiment running | no | Santa 124431, NTL 0.744, VQCC 33.63898, SB 0.00927 |
 | 2026-12-17 07:35 | LIVE owner follow-up: PLE guide + agents pages read, PELE brief updated (kit-guide block resolved) | knowledge | no | - |
